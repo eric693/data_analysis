@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>數據分析與視覺化 | 16週專業課程</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f4c75;
+            --highlight: #3282b8;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --border: #e1e8ed;
+            --success: #00b894;
+            --warning: #fdcb6e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 80px 0 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
+            opacity: 0.9;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-label {
+            font-size: 14px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--highlight);
+            font-weight: 500;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        h1 {
+            font-size: 56px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 24px;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.2s forwards;
+        }
+
+        .subtitle {
+            font-size: 22px;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.85);
+            max-width: 700px;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.4s forwards;
+        }
+
+        .header-meta {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.6s forwards;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-label {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .meta-value {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 15px;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--highlight);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--highlight);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Main Content */
+        main {
+            padding: 80px 0;
+        }
+
+        .section {
+            margin-bottom: 100px;
+        }
+
+        .section-header {
+            margin-bottom: 48px;
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .section-description {
+            font-size: 18px;
+            color: var(--text-light);
+            max-width: 800px;
+        }
+
+        /* Course Overview Cards */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+            margin-bottom: 60px;
+        }
+
+        .overview-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 32px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .overview-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+            border-color: var(--highlight);
+        }
+
+        .card-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--highlight);
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .card-description {
+            font-size: 15px;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* Weekly Schedule */
+        .week-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .week-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--border);
+            padding: 28px 32px;
+            display: grid;
+            grid-template-columns: 100px 1fr auto;
+            gap: 32px;
+            align-items: center;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .week-item:hover {
+            border-left-color: var(--highlight);
+            background: var(--bg-secondary);
+            transform: translateX(4px);
+        }
+
+        .week-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        .week-content {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .week-title {
+            font-size: 19px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .week-topics {
+            font-size: 14px;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        .week-duration {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text-light);
+            text-align: right;
+        }
+
+        /* Phase Divider */
+        .phase-divider {
+            margin: 60px 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .phase-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .phase-label {
+            display: inline-block;
+            background: var(--bg);
+            padding: 8px 24px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--highlight);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            border: 1px solid var(--border);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--primary);
+            color: white;
+            padding: 60px 0 40px;
+            margin-top: 120px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h3 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .footer-section p {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-size: 15px;
+        }
+
+        .footer-links a:hover {
+            color: var(--highlight);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 30px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 36px;
+            }
+
+            .subtitle {
+                font-size: 18px;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            .week-item {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .week-duration {
+                text-align: left;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="header-label">專業培訓課程</div>
+            <h1>數據分析與視覺化</h1>
+            <p class="subtitle">從 Excel 到 Python，從數據處理到商業洞察，系統性掌握現代數據分析完整技能棧</p>
+            <div class="header-meta">
+                <div class="meta-item">
+                    <span class="meta-label">課程長度</span>
+                    <span class="meta-value">16 週</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">難度等級</span>
+                    <span class="meta-value">初階到進階</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">學習時數</span>
+                    <span class="meta-value">約 80 小時</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav>
+        <div class="nav-container">
+            <div class="nav-title">課程導覽</div>
+            <ul class="nav-links">
+                <li><a href="#overview">課程概述</a></li>
+                <li><a href="#curriculum">課程大綱</a></li>
+                <li><a href="#prerequisites">先修要求</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            <!-- Overview Section -->
+            <section id="overview" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">課程核心能力</h2>
+                    <p class="section-description">本課程涵蓋三大數據分析工具，從基礎到進階系統性建立實戰能力</p>
+                </div>
+
+                <div class="overview-grid">
+                    <div class="overview-card">
+                        <div class="card-number">MODULE 01</div>
+                        <h3 class="card-title">Excel 進階技能</h3>
+                        <p class="card-description">掌握樞紐分析、Power Query 數據清理、進階函數與自動化報表製作，大幅提升工作效率</p>
+                    </div>
+
+                    <div class="overview-card">
+                        <div class="card-number">MODULE 02</div>
+                        <h3 class="card-title">Python 數據分析</h3>
+                        <p class="card-description">學習 Pandas、NumPy 進行數據處理與分析，從資料清洗到統計分析建立完整能力</p>
+                    </div>
+
+                    <div class="overview-card">
+                        <div class="card-number">MODULE 03</div>
+                        <h3 class="card-title">視覺化工具</h3>
+                        <p class="card-description">精通 Tableau 與 Power BI 建立互動式儀表板，將數據轉化為清晰的商業洞察</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Curriculum Section -->
+            <section id="curriculum" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">16 週課程大綱</h2>
+                    <p class="section-description">循序漸進的學習路徑，每週包含理論講解、實作練習與真實案例分析</p>
+                </div>
+
+                <div class="week-grid">
+                    <!-- Phase 1: Excel 基礎與進階 -->
+                    <a href="week1.html" class="week-item">
+                        <div class="week-number">Week 01</div>
+                        <div class="week-content">
+                            <div class="week-title">Excel 基礎回顧與數據清理</div>
+                            <div class="week-topics">數據導入 / 格式標準化 / 去除重複值 / 尋找與取代技巧</div>
+                        </div>
+                        <div class="week-duration">5 小時</div>
+                    </a>
+
+                    <a href="week2.html" class="week-item">
+                        <div class="week-number">Week 02</div>
+                        <div class="week-content">
+                            <div class="week-title">進階函數與公式應用</div>
+                            <div class="week-topics">VLOOKUP/XLOOKUP / INDEX-MATCH / SUMIFS / 陣列公式</div>
+                        </div>
+                        <div class="week-duration">5 小時</div>
+                    </a>
+
+                    <a href="week3.html" class="week-item">
+                        <div class="week-number">Week 03</div>
+                        <div class="week-content">
+                            <div class="week-title">樞紐分析表深度應用</div>
+                            <div class="week-topics">多維度分析 / 計算欄位 / 群組與篩選 / 樞紐圖表製作</div>
+                        </div>
+                        <div class="week-duration">5 小時</div>
+                    </a>
+
+                    <a href="week4.html" class="week-item">
+                        <div class="week-number">Week 04</div>
+                        <div class="week-content">
+                            <div class="week-title">Power Query 數據轉換</div>
+                            <div class="week-topics">資料來源連接 / 合併查詢 / 轉換步驟 / 自動化更新流程</div>
+                        </div>
+                        <div class="week-duration">6 小時</div>
+                    </a>
+
+                    <div class="phase-divider">
+                        <span class="phase-label">Phase 2 — Python 數據分析</span>
+                    </div>
+
+                    <a href="week5.html" class="week-item">
+                        <div class="week-number">Week 05</div>
+                        <div class="week-content">
+                            <div class="week-title">Python 基礎與環境設定</div>
+                            <div class="week-topics">Anaconda 安裝 / Jupyter Notebook / 基本語法 / 資料型態</div>
+                        </div>
+                        <div class="week-duration">5 小時</div>
+                    </a>
+
+                    <a href="week6.html" class="week-item">
+                        <div class="week-number">Week 06</div>
+                        <div class="week-content">
+                            <div class="week-title">NumPy 陣列運算</div>
+                            <div class="week-topics">陣列建立與操作 / 數學運算 / 統計函數 / 陣列索引與切片</div>
+                        </div>
+                        <div class="week-duration">5 小時</div>
+                    </a>
+
+                    <a href="week7.html" class="week-item">
+                        <div class="week-number">Week 07</div>
+                        <div class="week-content">
+                            <div class="week-title">Pandas 數據結構入門</div>
+                            <div class="week-topics">Series 與 DataFrame / 資料讀取與輸出 / 基本操作與選取</div>
+                        </div>
+                        <div class="week-duration">6 小時</div>
+                    </a>
+
+                    <a href="week8.html" class="week-item">
+                        <div class="week-number">Week 08</div>
+                        <div class="week-content">
+                            <div class="week-title">Pandas 數據清理與轉換</div>
+                            <div class="week-topics">缺失值處理 / 資料型態轉換 / 字串處理 / Apply 函數應用</div>
+                        </div>
+                        <div class="week-duration">6 小時</div>
+                    </a>
+
+                    <a href="week9.html" class="week-item">
+                        <div class="week-number">Week 09</div>
+                        <div class="week-content">
+                            <div class="week-title">Pandas 群組分析與合併</div>
+                            <div class="week-topics">GroupBy 聚合 / Merge 與 Join / Concat 串接 / Pivot 透視表</div>
+                        </div>
+                        <div class="week-duration">6 小時</div>
+                    </a>
+
+                    <a href="week10.html" class="week-item">
+                        <div class="week-number">Week 10</div>
+                        <div class="week-content">
+                            <div class="week-title">Python 視覺化基礎</div>
+                            <div class="week-topics">Matplotlib 繪圖 / Seaborn 統計圖表 / 客製化樣式設定</div>
+                        </div>
+                        <div class="week-duration">5 小時</div>
+                    </a>
+
+                    <div class="phase-divider">
+                        <span class="phase-label">Phase 3 — 商業智慧視覺化</span>
+                    </div>
+
+                    <a href="week11.html" class="week-item">
+                        <div class="week-number">Week 11</div>
+                        <div class="week-content">
+                            <div class="week-title">Tableau 基礎與介面操作</div>
+                            <div class="week-topics">資料連接 / 維度與量值 / 基本圖表製作 / 篩選器應用</div>
+                        </div>
+                        <div class="week-duration">5 小時</div>
+                    </a>
+
+                    <a href="week12.html" class="week-item">
+                        <div class="week-number">Week 12</div>
+                        <div class="week-content">
+                            <div class="week-title">Tableau 進階功能與計算</div>
+                            <div class="week-topics">計算欄位 / LOD 表達式 / 參數應用 / 儀表板互動設計</div>
+                        </div>
+                        <div class="week-duration">6 小時</div>
+                    </a>
+
+                    <a href="week13.html" class="week-item">
+                        <div class="week-number">Week 13</div>
+                        <div class="week-content">
+                            <div class="week-title">Power BI 基礎與 DAX 入門</div>
+                            <div class="week-topics">Power BI Desktop / 資料模型建立 / DAX 基礎函數 / 視覺化元件</div>
+                        </div>
+                        <div class="week-duration">6 小時</div>
+                    </a>
+
+                    <a href="week14.html" class="week-item">
+                        <div class="week-number">Week 14</div>
+                        <div class="week-content">
+                            <div class="week-title">Power BI 進階 DAX 與資料建模</div>
+                            <div class="week-topics">時間智慧函數 / 關聯式建模 / 量值與計算欄位 / 效能最佳化</div>
+                        </div>
+                        <div class="week-duration">6 小時</div>
+                    </a>
+
+                    <div class="phase-divider">
+                        <span class="phase-label">Phase 4 — 整合實戰專案</span>
+                    </div>
+
+                    <a href="week15.html" class="week-item">
+                        <div class="week-number">Week 15</div>
+                        <div class="week-content">
+                            <div class="week-title">綜合案例：銷售數據分析專案</div>
+                            <div class="week-topics">完整數據流程 / 多工具協作 / 商業洞察報告 / 儀表板設計</div>
+                        </div>
+                        <div class="week-duration">6 小時</div>
+                    </a>
+
+                    <a href="week16.html" class="week-item">
+                        <div class="week-number">Week 16</div>
+                        <div class="week-content">
+                            <div class="week-title">期末專案與職涯應用</div>
+                            <div class="week-topics">個人專案開發 / 作品集建立 / 面試準備 / 持續學習資源</div>
+                        </div>
+                        <div class="week-duration">6 小時</div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Prerequisites Section -->
+            <section id="prerequisites" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">先修要求與學習建議</h2>
+                </div>
+
+                <div class="overview-grid">
+                    <div class="overview-card">
+                        <div class="card-number">必備條件</div>
+                        <h3 class="card-title">基本技能</h3>
+                        <p class="card-description">熟悉電腦基本操作，具備 Excel 基礎使用經驗。不需要程式設計背景，課程會從零開始教授 Python</p>
+                    </div>
+
+                    <div class="overview-card">
+                        <div class="card-number">學習方式</div>
+                        <h3 class="card-title">實作導向</h3>
+                        <p class="card-description">每週包含實作練習與真實案例，建議每週投入 5-6 小時學習時間，並完成指定作業以鞏固學習成效</p>
+                    </div>
+
+                    <div class="overview-card">
+                        <div class="card-number">軟體需求</div>
+                        <h3 class="card-title">工具準備</h3>
+                        <p class="card-description">Microsoft Excel 2016 以上版本、Python 3.8+、Tableau Public（免費版）或 Power BI Desktop（免費）</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>關於本課程</h3>
+                    <p>本課程專為希望系統性學習數據分析的工作者設計，透過 16 週的紮實訓練，建立從數據處理到視覺化呈現的完整能力，幫助你在職場上運用數據做出更好的決策。</p>
+                </div>
+                <div class="footer-section">
+                    <h3>快速連結</h3>
+                    <ul class="footer-links">
+                        <li><a href="#overview">課程概述</a></li>
+                        <li><a href="#curriculum">完整課綱</a></li>
+                        <li><a href="#prerequisites">先修要求</a></li>
+                        <li><a href="week1.html">開始學習</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>數據分析與視覺化專業課程 © 2024 — 打造你的數據分析專業能力</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

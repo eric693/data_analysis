@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 04 - Power Query 數據轉換 | 數據分析課程</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f4c75;
+            --highlight: #3282b8;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --border: #e1e8ed;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --code-bg: #f5f7fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--highlight);
+        }
+
+        .nav-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .week-nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .week-nav a {
+            padding: 8px 16px;
+            text-decoration: none;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .week-nav a:hover {
+            border-color: var(--highlight);
+            color: var(--highlight);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 60px 0;
+        }
+
+        .week-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--highlight);
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 32px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .meta-value {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        main {
+            padding: 60px 0;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 48px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .sidebar-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .objective-list {
+            list-style: none;
+        }
+
+        .objective-list li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .objective-list li::before {
+            content: '—';
+            position: absolute;
+            left: 0;
+            color: var(--highlight);
+        }
+
+        .resource-list {
+            list-style: none;
+        }
+
+        .resource-list li {
+            margin-bottom: 12px;
+        }
+
+        .resource-list a {
+            display: block;
+            padding: 12px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .resource-list a:hover {
+            border-color: var(--highlight);
+            background: var(--bg-secondary);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            min-width: 0;
+        }
+
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-intro {
+            font-size: 17px;
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 32px;
+        }
+
+        /* Lesson Sections */
+        .lesson-block {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 32px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .lesson-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .lesson-number {
+            background: var(--highlight);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .lesson-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .lesson-content {
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        .lesson-content p {
+            margin-bottom: 16px;
+        }
+
+        .lesson-content h4 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 24px 0 12px 0;
+        }
+
+        .lesson-content ul, .lesson-content ol {
+            margin-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        .lesson-content li {
+            margin-bottom: 8px;
+            line-height: 1.7;
+        }
+
+        /* Step List */
+        .step-list {
+            counter-reset: step;
+            list-style: none;
+            margin: 24px 0;
+        }
+
+        .step-list li {
+            counter-increment: step;
+            padding-left: 48px;
+            position: relative;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .step-list li:last-child {
+            border-bottom: none;
+        }
+
+        .step-list li::before {
+            content: "步驟 " counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-weight: 600;
+            color: var(--highlight);
+            font-size: 14px;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box-title {
+            font-weight: 600;
+            color: #f57c00;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .warning-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Success Box */
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .success-box-title {
+            font-weight: 600;
+            color: #2e7d32;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .success-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Tip Box */
+        .tip-box {
+            background: #f3e5f5;
+            border-left: 4px solid #9c27b0;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .tip-box-title {
+            font-weight: 600;
+            color: #7b1fa2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .tip-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Comparison Grid */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin: 24px 0;
+        }
+
+        .comparison-card {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            padding: 24px;
+        }
+
+        .comparison-card.highlight {
+            border-color: var(--highlight);
+            background: #e3f2fd;
+        }
+
+        .comparison-card h5 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .comparison-card ul {
+            list-style: none;
+            margin: 0;
+        }
+
+        .comparison-card li {
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 14px;
+        }
+
+        .comparison-card li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--highlight);
+            font-weight: bold;
+        }
+
+        /* Feature Grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+        }
+
+        .feature-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--highlight);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .feature-card h5 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: var(--text-light);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Practice Section */
+        .practice-box {
+            background: var(--bg-secondary);
+            border: 2px solid var(--highlight);
+            padding: 32px;
+            margin: 32px 0;
+            border-radius: 4px;
+        }
+
+        .practice-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .practice-steps {
+            counter-reset: step-counter;
+            list-style: none;
+        }
+
+        .practice-steps li {
+            counter-increment: step-counter;
+            padding-left: 40px;
+            position: relative;
+            margin-bottom: 16px;
+            line-height: 1.7;
+        }
+
+        .practice-steps li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: var(--highlight);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* Code Block */
+        .code-block {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--highlight);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+
+        .code-block code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Workflow Diagram */
+        .workflow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 32px 0;
+            padding: 24px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .workflow-step {
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .workflow-step::after {
+            content: '→';
+            position: absolute;
+            right: -24px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--highlight);
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .workflow-step:last-child::after {
+            content: '';
+        }
+
+        .workflow-step h5 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .workflow-step p {
+            font-size: 13px;
+            color: var(--text-light);
+            margin: 0;
+        }
+
+        /* Summary Box */
+        .summary-box {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--highlight) 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 4px;
+            margin: 40px 0;
+        }
+
+        .summary-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .summary-content {
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .summary-list {
+            list-style: none;
+            margin-top: 16px;
+        }
+
+        .summary-list li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .summary-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* Navigation Footer */
+        .lesson-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 32px;
+            border-top: 2px solid var(--border);
+        }
+
+        .nav-button {
+            padding: 16px 32px;
+            text-decoration: none;
+            border: 2px solid var(--highlight);
+            border-radius: 4px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .nav-button.prev {
+            color: var(--highlight);
+        }
+
+        .nav-button.next {
+            background: var(--highlight);
+            color: white;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(50, 130, 184, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .lesson-nav {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .workflow {
+                flex-direction: column;
+            }
+
+            .workflow-step::after {
+                content: '↓';
+                right: 50%;
+                top: auto;
+                bottom: -28px;
+                transform: translateX(50%);
+            }
+
+            .workflow-step:last-child::after {
+                content: '';
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="index.html" class="back-link">← 返回課程總覽</a>
+                <div class="nav-title">Week 04</div>
+            </div>
+            <div class="week-nav">
+                <a href="week3.html">← 上一週</a>
+                <a href="week5.html">下一週 →</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="container">
+            <div class="week-label">WEEK 04 / 16</div>
+            <h1>Power Query 數據轉換</h1>
+            <div class="hero-meta">
+                <div class="meta-item">
+                    <span class="meta-label">學習時數</span>
+                    <span class="meta-value">6 小時</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">難度</span>
+                    <span class="meta-value">中階到進階</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">實作專案</span>
+                    <span class="meta-value">2 個</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div class="container">
+            <div class="content-grid">
+                <div class="main-content">
+                    <!-- Introduction -->
+                    <section class="section">
+                        <h2 class="section-title">本週學習目標</h2>
+                        <p class="section-intro">
+                            Power Query 是 Excel 中最具革命性的功能之一，它能自動化處理數據清理、轉換和整合工作。想像一下，你每月都要處理來自不同部門的報表，手動複製貼上、清理格式、合併數據⋯⋯這些重複性工作可能佔據你數小時的時間。而 Power Query 能將這些流程「錄製」下來，下次只需一鍵重新整理，所有步驟自動執行。本週將帶你掌握這個強大工具，讓數據處理工作從此自動化。
+                        </p>
+                    </section>
+
+                    <!-- Lesson 1 -->
+                    <section class="section">
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">4.1</div>
+                                <h3 class="lesson-title">Power Query 概念與介面認識</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>什麼是 Power Query？</h4>
+                                <p>Power Query 是 Excel 內建的 ETL（Extract, Transform, Load）工具，用於：</p>
+                                <ul>
+                                    <li><strong>Extract（提取）：</strong>從各種來源載入數據（Excel、CSV、資料庫、網頁等）</li>
+                                    <li><strong>Transform（轉換）：</strong>清理和重塑數據結構</li>
+                                    <li><strong>Load（載入）：</strong>將處理後的數據載入 Excel 工作表或數據模型</li>
+                                </ul>
+
+                                <div class="comparison-grid">
+                                    <div class="comparison-card">
+                                        <h5>傳統方式</h5>
+                                        <ul>
+                                            <li>手動複製貼上數據</li>
+                                            <li>用公式逐步清理</li>
+                                            <li>每次更新都要重做</li>
+                                            <li>容易出錯</li>
+                                            <li>耗時費力</li>
+                                        </ul>
+                                    </div>
+                                    <div class="comparison-card highlight">
+                                        <h5>Power Query 方式</h5>
+                                        <ul>
+                                            <li>自動連接數據源</li>
+                                            <li>視覺化點選操作</li>
+                                            <li>一鍵重新整理</li>
+                                            <li>步驟可追蹤、可修改</li>
+                                            <li>節省 80% 時間</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <h4>Power Query 的核心優勢</h4>
+                                <div class="feature-grid">
+                                    <div class="feature-card">
+                                        <h5>可重複使用</h5>
+                                        <p>建立一次查詢，每月數據更新時只需重新整理，所有轉換步驟自動重新執行。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>非破壞性</h5>
+                                        <p>原始數據保持不變，所有轉換都在查詢中進行，可隨時回溯或修改。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>步驟可視化</h5>
+                                        <p>每個操作都會記錄為一個步驟，可以查看、編輯、刪除或重新排序。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>強大的轉換能力</h5>
+                                        <p>支援複雜的數據清理、合併、轉置、拆分等操作，無需寫公式。</p>
+                                    </div>
+                                </div>
+
+                                <h4>啟動 Power Query 編輯器</h4>
+                                <p>有三種方式進入 Power Query：</p>
+
+                                <ol class="step-list">
+                                    <li>
+                                        <strong>從現有表格建立查詢</strong><br>
+                                        選取表格中任一儲存格 → 「資料」→「從表格/範圍」→ 會開啟 Power Query 編輯器
+                                    </li>
+                                    <li>
+                                        <strong>匯入外部數據</strong><br>
+                                        「資料」→「取得資料」→ 選擇來源（檔案、資料庫、網路等）→ 進入編輯器
+                                    </li>
+                                    <li>
+                                        <strong>管理現有查詢</strong><br>
+                                        「資料」→「查詢與連線」→ 雙擊任一查詢 → 開啟編輯器
+                                    </li>
+                                </ol>
+
+                                <h4>Power Query 編輯器介面</h4>
+                                <p>編輯器分為幾個主要區域：</p>
+
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>區域</th>
+                                            <th>功能</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>功能區</td>
+                                            <td>常用的轉換操作按鈕（首頁、轉換、新增欄位等）</td>
+                                        </tr>
+                                        <tr>
+                                            <td>查詢窗格（左側）</td>
+                                            <td>顯示所有查詢列表，可管理多個查詢</td>
+                                        </tr>
+                                        <tr>
+                                            <td>資料預覽區（中央）</td>
+                                            <td>即時預覽轉換後的數據樣貌</td>
+                                        </tr>
+                                        <tr>
+                                            <td>查詢設定窗格（右側）</td>
+                                            <td>顯示查詢名稱和所有套用的步驟</td>
+                                        </tr>
+                                        <tr>
+                                            <td>公式列</td>
+                                            <td>顯示當前步驟的 M 語言程式碼（進階）</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">重要概念：套用的步驟</div>
+                                    <p>右側窗格的「套用的步驟」是 Power Query 的核心。每一個操作都會產生一個新步驟，步驟由上而下執行。你可以：<br>
+                                    • 點選任一步驟查看該步驟後的數據狀態<br>
+                                    • 點選步驟旁的 X 刪除該步驟<br>
+                                    • 點選齒輪圖示修改步驟設定<br>
+                                    • 拖曳步驟調整執行順序</p>
+                                </div>
+
+                                <h4>第一個 Power Query 查詢</h4>
+                                <p>讓我們建立一個簡單的查詢來體驗流程：</p>
+
+                                <ol class="step-list">
+                                    <li>
+                                        選取一個包含數據的表格
+                                    </li>
+                                    <li>
+                                        「資料」→「從表格/範圍」
+                                    </li>
+                                    <li>
+                                        在編輯器中，嘗試點選「移除欄位」、「篩選」等按鈕
+                                    </li>
+                                    <li>
+                                        觀察右側「套用的步驟」如何記錄你的操作
+                                    </li>
+                                    <li>
+                                        點選「關閉並載入」將結果載入工作表
+                                    </li>
+                                </ol>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">Power Query 黃金法則</div>
+                                    <p>「不要害怕嘗試」—— Power Query 的所有操作都是非破壞性的。做錯了可以刪除步驟，不喜歡可以重新開始，原始數據永遠安全無虞。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">4.2</div>
+                                <h3 class="lesson-title">資料來源連接與載入</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>Power Query 支援超過 100 種數據來源，這裡介紹最常用的幾種。</p>
+
+                                <h4>本地檔案來源</h4>
+
+                                <p><strong>1. Excel 活頁簿</strong></p>
+                                <div class="step-list">
+                                    <li>
+                                        「資料」→「取得資料」→「從檔案」→「從活頁簿」
+                                    </li>
+                                    <li>
+                                        選擇 Excel 檔案
+                                    </li>
+                                    <li>
+                                        在導覽器中選擇要載入的工作表或表格
+                                    </li>
+                                    <li>
+                                        點選「轉換資料」進入編輯器（或「載入」直接載入）
+                                    </li>
+                                </div>
+
+                                <p><strong>2. CSV / 文字檔</strong></p>
+                                <div class="step-list">
+                                    <li>
+                                        「從檔案」→「從文字/CSV」
+                                    </li>
+                                    <li>
+                                        Power Query 會自動偵測分隔符號和編碼
+                                    </li>
+                                    <li>
+                                        如果偵測錯誤，可以在編輯器中調整
+                                    </li>
+                                </div>
+
+                                <div class="tip-box">
+                                    <div class="tip-box-title">處理編碼問題</div>
+                                    <p>如果 CSV 檔案出現中文亂碼，在編輯器中點選「首頁」→「進階編輯器」，找到第一行的 Csv.Document，將編碼從 65001（UTF-8）改為 950（Big5）或 1252（Windows ANSI）。</p>
+                                </div>
+
+                                <p><strong>3. 資料夾（批次載入）</strong></p>
+                                <p>這是 Power Query 的殺手級功能之一 —— 一次載入整個資料夾的所有檔案。</p>
+
+                                <div class="step-list">
+                                    <li>
+                                        「從檔案」→「從資料夾」
+                                    </li>
+                                    <li>
+                                        選擇包含多個檔案的資料夾
+                                    </li>
+                                    <li>
+                                        Power Query 會列出資料夾中所有檔案
+                                    </li>
+                                    <li>
+                                        點選「合併並轉換資料」可將所有檔案合併為一個表格
+                                    </li>
+                                </div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">資料夾載入的應用場景</div>
+                                    <p>
+                                        • 每月各分店提交銷售報表，需要合併分析<br>
+                                        • 每日產生的日報檔案需要彙整<br>
+                                        • 多個部門的數據需要整合<br>
+                                        下次新增檔案到資料夾，只需重新整理查詢即可自動納入
+                                    </p>
+                                </div>
+
+                                <h4>資料庫連接</h4>
+
+                                <p><strong>SQL Server / MySQL / PostgreSQL</strong></p>
+                                <ul>
+                                    <li>「取得資料」→「從資料庫」→ 選擇資料庫類型</li>
+                                    <li>輸入伺服器位址和資料庫名稱</li>
+                                    <li>選擇驗證方式（Windows 驗證或資料庫驗證）</li>
+                                    <li>選取要載入的表格或撰寫 SQL 查詢</li>
+                                </ul>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">資料庫連接注意事項</div>
+                                    <p>
+                                        • 確保有資料庫的讀取權限<br>
+                                        • 大型資料表建議在資料庫端先篩選數據（使用 SQL 查詢）<br>
+                                        • 儲存檔案時密碼不會被儲存，需要重新輸入
+                                    </p>
+                                </div>
+
+                                <h4>網頁數據</h4>
+
+                                <p><strong>從網頁抓取表格</strong></p>
+                                <div class="step-list">
+                                    <li>
+                                        「從其他來源」→「從 Web」
+                                    </li>
+                                    <li>
+                                        輸入網頁 URL
+                                    </li>
+                                    <li>
+                                        Power Query 會自動偵測網頁中的表格
+                                    </li>
+                                    <li>
+                                        選擇要載入的表格
+                                    </li>
+                                </div>
+
+                                <p>適合抓取：股票報價、匯率表、公開數據集等。</p>
+
+                                <h4>載入選項</h4>
+                                <p>完成查詢設計後，有三種載入方式：</p>
+
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>選項</th>
+                                            <th>說明</th>
+                                            <th>適用情境</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>載入</td>
+                                            <td>載入到新工作表</td>
+                                            <td>想要在 Excel 中直接查看和使用數據</td>
+                                        </tr>
+                                        <tr>
+                                            <td>載入至...</td>
+                                            <td>可選擇載入位置和方式</td>
+                                            <td>想要控制載入位置或建立連線而不載入數據</td>
+                                        </tr>
+                                        <tr>
+                                            <td>僅建立連線</td>
+                                            <td>不載入數據，只建立查詢</td>
+                                            <td>作為其他查詢的來源，或載入到數據模型</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <h4>重新整理數據</h4>
+                                <p>當來源數據更新時，如何重新整理 Power Query？</p>
+
+                                <ul>
+                                    <li><strong>手動重新整理：</strong>「資料」→「全部重新整理」或 Ctrl+Alt+F5</li>
+                                    <li><strong>開啟檔案時自動整理：</strong>右鍵查詢 → 屬性 → 勾選「開啟檔案時重新整理」</li>
+                                    <li><strong>定時重新整理：</strong>需要 Power BI 或 SharePoint（Excel Online 不支援）</li>
+                                </ul>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">最佳實踐</div>
+                                    <p>建議將原始數據和 Power Query 結果分開存放。在工作簿中建立「原始數據」和「分析報表」兩個工作表，這樣可以清楚區分來源和結果。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">4.3</div>
+                                <h3 class="lesson-title">常用轉換操作</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>Power Query 提供豐富的轉換功能，以下是最實用的操作。</p>
+
+                                <h4>欄位管理</h4>
+
+                                <p><strong>移除欄位</strong></p>
+                                <ul>
+                                    <li>選取不需要的欄位 → 右鍵 → 「移除」</li>
+                                    <li>或反向操作：選取需要的欄位 → 「移除其他欄位」</li>
+                                </ul>
+
+                                <p><strong>重新命名欄位</strong></p>
+                                <ul>
+                                    <li>雙擊欄位標題直接重新命名</li>
+                                    <li>或右鍵 → 「重新命名」</li>
+                                </ul>
+
+                                <p><strong>調整欄位順序</strong></p>
+                                <ul>
+                                    <li>直接拖曳欄位標題改變順序</li>
+                                    <li>或「轉換」→「移動」→ 選擇移動方式</li>
+                                </ul>
+
+                                <p><strong>變更資料類型</strong></p>
+                                <ul>
+                                    <li>點選欄位標題左側的圖示（123、ABC、日曆等）</li>
+                                    <li>選擇正確的資料型態（數字、文字、日期等）</li>
+                                </ul>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">資料類型的重要性</div>
+                                    <p>正確的資料型態是後續計算和分析的基礎。數字型態才能加總，日期型態才能做時間分析。Power Query 會自動偵測，但建議手動檢查確認。</p>
+                                </div>
+
+                                <h4>篩選數據</h4>
+
+                                <p><strong>基本篩選</strong></p>
+                                <ul>
+                                    <li>點選欄位標題右側的下拉箭頭</li>
+                                    <li>勾選或取消勾選要顯示的值</li>
+                                    <li>類似 Excel 的篩選功能</li>
+                                </ul>
+
+                                <p><strong>條件篩選</strong></p>
+                                <div class="step-list">
+                                    <li>
+                                        點選下拉箭頭 → 「數字篩選」或「文字篩選」
+                                    </li>
+                                    <li>
+                                        設定條件（等於、大於、包含、開頭為等）
+                                    </li>
+                                    <li>
+                                        可設定「且」或「或」的複合條件
+                                    </li>
+                                </div>
+
+                                <p><strong>移除空白列</strong></p>
+                                <ul>
+                                    <li>選取欄位 → 「移除空白」（移除該欄位為空白的列）</li>
+                                    <li>或「首頁」→「移除列」→「移除空白列」</li>
+                                </ul>
+
+                                <h4>拆分與合併欄位</h4>
+
+                                <p><strong>拆分欄位（一欄變多欄）</strong></p>
+                                <p>常見情境：將「姓名」欄位拆分為「姓」和「名」，或將「地址」拆分為「縣市」和「區域」。</p>
+
+                                <div class="step-list">
+                                    <li>
+                                        選取要拆分的欄位
+                                    </li>
+                                    <li>
+                                        「轉換」→「拆分資料行」
+                                    </li>
+                                    <li>
+                                        選擇拆分依據：
+                                        <ul style="margin-top: 8px;">
+                                            <li>按分隔符號（逗號、空格、破折號等）</li>
+                                            <li>按字元數（固定寬度）</li>
+                                            <li>按位置（從左或從右算起第幾個字元）</li>
+                                        </ul>
+                                    </li>
+                                </div>
+
+                                <p><strong>合併欄位（多欄變一欄）</strong></p>
+                                <div class="step-list">
+                                    <li>
+                                        按住 Ctrl 選取多個欄位
+                                    </li>
+                                    <li>
+                                        右鍵 → 「合併資料行」
+                                    </li>
+                                    <li>
+                                        選擇分隔符號（空格、逗號、自訂等）
+                                    </li>
+                                    <li>
+                                        輸入新欄位名稱
+                                    </li>
+                                </div>
+
+                                <h4>取代值</h4>
+                                <p>類似 Excel 的尋找與取代，但更強大。</p>
+
+                                <ul>
+                                    <li>選取欄位 → 右鍵 → 「取代值」</li>
+                                    <li>輸入要尋找的值和取代的值</li>
+                                    <li>可選擇「符合整個儲存格內容」進行精確匹配</li>
+                                </ul>
+
+                                <p>常見應用：</p>
+                                <ul>
+                                    <li>將「Y」/「N」取代為「是」/「否」</li>
+                                    <li>將「台北市」統一為「臺北市」</li>
+                                    <li>移除不必要的符號（將「$」取代為空白）</li>
+                                </ul>
+
+                                <h4>清除文字格式</h4>
+
+                                <p>在「轉換」標籤中有多個文字處理功能：</p>
+
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>功能</th>
+                                            <th>效果</th>
+                                            <th>範例</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>修剪</td>
+                                            <td>移除前後空格</td>
+                                            <td>" Excel " → "Excel"</td>
+                                        </tr>
+                                        <tr>
+                                            <td>清除</td>
+                                            <td>移除所有空格和不可列印字元</td>
+                                            <td>"E x c e l" → "Excel"</td>
+                                        </tr>
+                                        <tr>
+                                            <td>小寫</td>
+                                            <td>轉為小寫</td>
+                                            <td>"EXCEL" → "excel"</td>
+                                        </tr>
+                                        <tr>
+                                            <td>大寫</td>
+                                            <td>轉為大寫</td>
+                                            <td>"excel" → "EXCEL"</td>
+                                        </tr>
+                                        <tr>
+                                            <td>每個字首大寫</td>
+                                            <td>單字首字母大寫</td>
+                                            <td>"power query" → "Power Query"</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <h4>新增自訂欄位</h4>
+                                <p>基於現有欄位計算新的欄位，類似 Excel 公式。</p>
+
+                                <div class="step-list">
+                                    <li>
+                                        「新增欄位」→「自訂欄位」
+                                    </li>
+                                    <li>
+                                        輸入欄位名稱
+                                    </li>
+                                    <li>
+                                        撰寫公式（使用 M 語言）
+                                    </li>
+                                </div>
+
+                                <p><strong>常用範例：</strong></p>
+                                <div class="code-block">
+                                    <code>
+// 計算利潤
+[營收] - [成本]
+
+// 計算利潤率
+([營收] - [成本]) / [營收]
+
+// 文字串接
+[姓氏] & " " & [名字]
+
+// 條件判斷
+if [金額] > 10000 then "高價值" else "一般"
+
+// 提取年份
+Date.Year([訂單日期])
+
+// 提取月份
+Date.Month([訂單日期])
+                                    </code>
+                                </div>
+
+                                <div class="tip-box">
+                                    <div class="tip-box-title">學習 M 語言</div>
+                                    <p>M 語言是 Power Query 的公式語言，語法類似程式語言。不過不用擔心，大部分操作都可以用介面完成。需要時再查詢官方文件或範例即可。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">4.4</div>
+                                <h3 class="lesson-title">合併與附加查詢</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>當數據分散在多個表格時，Power Query 提供強大的合併功能。</p>
+
+                                <h4>附加查詢（垂直合併）</h4>
+                                <p>將多個結構相同的表格上下堆疊，類似 SQL 的 UNION。</p>
+
+                                <p><strong>使用情境：</strong></p>
+                                <ul>
+                                    <li>合併各分店的銷售數據</li>
+                                    <li>合併各月份的報表</li>
+                                    <li>整合多個檔案的相同格式數據</li>
+                                </ul>
+
+                                <div class="step-list">
+                                    <li>
+                                        確保要合併的表格已經載入為查詢
+                                    </li>
+                                    <li>
+                                        點選第一個查詢
+                                    </li>
+                                    <li>
+                                        「首頁」→「附加查詢」→ 選擇「附加查詢為新的」
+                                    </li>
+                                    <li>
+                                        選擇要附加的其他查詢（可選擇多個）
+                                    </li>
+                                    <li>
+                                        Power Query 會自動對齊欄位名稱
+                                    </li>
+                                </div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">欄位對齊規則</div>
+                                    <p>
+                                        • 欄位名稱相同的會自動合併<br>
+                                        • 其中一個表格有但另一個沒有的欄位，會在沒有的表格中顯示 null<br>
+                                        • 建議合併前先確保欄位名稱一致
+                                    </p>
+                                </div>
+
+                                <h4>合併查詢（水平合併）</h4>
+                                <p>根據共同欄位將兩個表格橫向連接，類似 SQL 的 JOIN 或 Excel 的 VLOOKUP。</p>
+
+                                <p><strong>使用情境：</strong></p>
+                                <ul>
+                                    <li>將訂單明細表與產品資訊表合併</li>
+                                    <li>將客戶資料與交易記錄合併</li>
+                                    <li>結合不同來源的相關數據</li>
+                                </ul>
+
+                                <div class="step-list">
+                                    <li>
+                                        在第一個查詢中，「首頁」→「合併查詢」
+                                    </li>
+                                    <li>
+                                        選擇要合併的第二個查詢（表格）
+                                    </li>
+                                    <li>
+                                        在兩個表格中分別選擇要比對的欄位（關聯鍵）
+                                        <div style="margin-top: 8px; font-size: 14px; color: var(--text-light);">
+                                        提示：可按住 Ctrl 選擇多個欄位作為複合鍵
+                                        </div>
+                                    </li>
+                                    <li>
+                                        選擇聯結類型（見下表）
+                                    </li>
+                                    <li>
+                                        合併後會產生一個包含嵌套表格的新欄位
+                                    </li>
+                                    <li>
+                                        點選新欄位右上角的展開按鈕，選擇要顯示的欄位
+                                    </li>
+                                </div>
+
+                                <h4>聯結類型說明</h4>
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>類型</th>
+                                            <th>說明</th>
+                                            <th>何時使用</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>左側外部</td>
+                                            <td>保留左表所有資料，右表無匹配則為 null</td>
+                                            <td>類似 VLOOKUP，保留主表所有記錄</td>
+                                        </tr>
+                                        <tr>
+                                            <td>右側外部</td>
+                                            <td>保留右表所有資料，左表無匹配則為 null</td>
+                                            <td>較少使用，通常調換表格順序改用左側外部</td>
+                                        </tr>
+                                        <tr>
+                                            <td>完整外部</td>
+                                            <td>保留兩表所有資料，無匹配者顯示 null</td>
+                                            <td>要找出兩表的差異或完整合併所有資料</td>
+                                        </tr>
+                                        <tr>
+                                            <td>內部</td>
+                                            <td>只保留兩表都有匹配的資料</td>
+                                            <td>只要完全匹配的記錄</td>
+                                        </tr>
+                                        <tr>
+                                            <td>左側反聯結</td>
+                                            <td>只保留左表有但右表沒有的資料</td>
+                                            <td>找出主表中獨有的記錄</td>
+                                        </tr>
+                                        <tr>
+                                            <td>右側反聯結</td>
+                                            <td>只保留右表有但左表沒有的資料</td>
+                                            <td>找出參考表中獨有的記錄</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">合併查詢常見問題</div>
+                                    <p>
+                                        • 確保比對欄位的資料型態一致（都是文字或都是數字）<br>
+                                        • 注意前後空格可能導致無法匹配<br>
+                                        • 大小寫敏感度取決於資料來源（Excel 不區分，資料庫可能區分）<br>
+                                        • 如果匹配率很低，檢查是否選錯了比對欄位
+                                    </p>
+                                </div>
+
+                                <h4>實戰範例：訂單分析</h4>
+                                <p>假設有三個表格：</p>
+                                <ul>
+                                    <li>訂單明細（訂單編號、產品ID、數量、日期）</li>
+                                    <li>產品資訊（產品ID、產品名稱、類別、單價）</li>
+                                    <li>客戶資訊（訂單編號、客戶名稱、地區）</li>
+                                </ul>
+
+                                <p><strong>操作流程：</strong></p>
+                                <div class="step-list">
+                                    <li>
+                                        將三個表格分別載入為查詢
+                                    </li>
+                                    <li>
+                                        在「訂單明細」查詢中，合併「產品資訊」（以產品ID比對）
+                                    </li>
+                                    <li>
+                                        展開產品名稱、類別、單價欄位
+                                    </li>
+                                    <li>
+                                        再次合併「客戶資訊」（以訂單編號比對）
+                                    </li>
+                                    <li>
+                                        展開客戶名稱、地區欄位
+                                    </li>
+                                    <li>
+                                        新增自訂欄位計算金額：[數量] * [單價]
+                                    </li>
+                                    <li>
+                                        載入結果，即可得到完整的訂單分析表
+                                    </li>
+                                </div>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">效率提升</div>
+                                    <p>這個流程如果用傳統 VLOOKUP 可能需要寫數十個公式，而 Power Query 只需幾次點選，且當數據更新時，只要重新整理查詢即可自動更新所有結果。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">4.5</div>
+                                <h3 class="lesson-title">進階轉換：轉置與取消樞紐</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>有時候數據的結構並不適合直接分析，需要重新塑形。</p>
+
+                                <h4>轉置表格</h4>
+                                <p>將列變成欄，欄變成列，類似 Excel 的「轉置貼上」。</p>
+
+                                <p>「轉換」→「轉置」</p>
+
+                                <p><strong>使用情境：</strong>月份在列、產品在欄的表格，轉置後變成產品在列、月份在欄。</p>
+
+                                <h4>取消樞紐欄位（最重要的轉換之一）</h4>
+                                <p>這是處理「寬表格」轉「長表格」的關鍵功能，也是 Power Query 最強大的功能之一。</p>
+
+                                <p><strong>問題情境：</strong></p>
+                                <p>常見的報表格式是「寬表」，例如：</p>
+
+                                <table class="data-table" style="font-size: 12px;">
+                                    <thead>
+                                        <tr>
+                                            <th>地區</th>
+                                            <th>1月</th>
+                                            <th>2月</th>
+                                            <th>3月</th>
+                                            <th>...</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>台北</td>
+                                            <td>100</td>
+                                            <td>120</td>
+                                            <td>110</td>
+                                            <td>...</td>
+                                        </tr>
+                                        <tr>
+                                            <td>台中</td>
+                                            <td>90</td>
+                                            <td>95</td>
+                                            <td>100</td>
+                                            <td>...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <p>這種格式人類容易閱讀，但不適合數據分析（無法建立樞紐分析表、無法篩選月份）。</p>
+
+                                <p><strong>解決方案：取消樞紐</strong></p>
+
+                                <div class="step-list">
+                                    <li>
+                                        選取不需要取消樞紐的欄位（此例中選「地區」）
+                                    </li>
+                                    <li>
+                                        右鍵 → 「取消樞紐其他欄位」
+                                    </li>
+                                    <li>
+                                        結果會產生三個欄位：地區、屬性（月份）、值（銷售額）
+                                    </li>
+                                    <li>
+                                        將「屬性」重新命名為「月份」，「值」重新命名為「銷售額」
+                                    </li>
+                                </div>
+
+                                <p><strong>轉換後：</strong></p>
+                                <table class="data-table" style="font-size: 12px;">
+                                    <thead>
+                                        <tr>
+                                            <th>地區</th>
+                                            <th>月份</th>
+                                            <th>銷售額</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>台北</td>
+                                            <td>1月</td>
+                                            <td>100</td>
+                                        </tr>
+                                        <tr>
+                                            <td>台北</td>
+                                            <td>2月</td>
+                                            <td>120</td>
+                                        </tr>
+                                        <tr>
+                                            <td>台北</td>
+                                            <td>3月</td>
+                                            <td>110</td>
+                                        </tr>
+                                        <tr>
+                                            <td>台中</td>
+                                            <td>1月</td>
+                                            <td>90</td>
+                                        </tr>
+                                        <tr>
+                                            <td>...</td>
+                                            <td>...</td>
+                                            <td>...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <p>現在這個「長表」就可以用樞紐分析表分析了！</p>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">取消樞紐的威力</div>
+                                    <p>很多人收到的報表都是「為了好看」設計的寬表格，無法直接分析。取消樞紐功能可以在數秒內將它們轉換為適合分析的格式，這是 Power Query 最常被使用的功能之一。</p>
+                                </div>
+
+                                <h4>樞紐欄位（反向操作）</h4>
+                                <p>將長表格轉為寬表格，較少使用但有時會需要。</p>
+
+                                <div class="step-list">
+                                    <li>
+                                        選取要變成欄位標題的欄位（如「月份」）
+                                    </li>
+                                    <li>
+                                        「轉換」→「樞紐資料行」
+                                    </li>
+                                    <li>
+                                        選擇值欄位（如「銷售額」）
+                                    </li>
+                                    <li>
+                                        選擇彙總方式（加總、平均等）
+                                    </li>
+                                </div>
+
+                                <h4>群組依據</h4>
+                                <p>類似 SQL 的 GROUP BY 或樞紐分析表的彙總功能。</p>
+
+                                <div class="step-list">
+                                    <li>
+                                        「轉換」→「群組依據」
+                                    </li>
+                                    <li>
+                                        選擇分組欄位（如「地區」）
+                                    </li>
+                                    <li>
+                                        選擇彙總方式和欄位
+                                        <ul style="margin-top: 8px;">
+                                            <li>加總、平均、最小值、最大值</li>
+                                            <li>計數列、相異計數</li>
+                                        </ul>
+                                    </li>
+                                    <li>
+                                        可新增多個彙總
+                                    </li>
+                                </div>
+
+                                <p><strong>範例：</strong>計算各地區的總銷售額、平均單價、訂單數</p>
+                                <ul>
+                                    <li>分組：地區</li>
+                                    <li>新增彙總 1：總銷售額 = 加總（銷售額）</li>
+                                    <li>新增彙總 2：平均單價 = 平均（單價）</li>
+                                    <li>新增彙總 3：訂單數 = 計數列</li>
+                                </ul>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">Power Query vs 樞紐分析表</div>
+                                    <p>群組依據功能類似樞紐分析表，但結果是固定的表格而非動態報表。適合用於建立標準化的彙總表，或作為進一步分析的基礎數據。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Practice -->
+                    <section class="section">
+                        <h2 class="section-title">實作練習</h2>
+                        
+                        <div class="practice-box">
+                            <h3 class="practice-title">專案一：多分店銷售數據整合</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                公司有 10 個分店，每個分店每月提交 Excel 銷售報表。使用 Power Query 建立自動化整合流程。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>下載練習資料夾「week4_branch_sales」（包含 10 個分店的報表檔案）</li>
+                                <li>使用「從資料夾」功能載入所有檔案</li>
+                                <li>合併並轉換所有分店的數據</li>
+                                <li>清理數據：移除空白列、統一日期格式、修剪文字空格</li>
+                                <li>新增「分店名稱」欄位（從檔案名稱提取）</li>
+                                <li>合併產品主檔，補充產品類別和單價資訊</li>
+                                <li>新增自訂欄位計算銷售金額</li>
+                                <li>將「寬表」的月度報表取消樞紐為長表格式</li>
+                                <li>建立最終的分析表格，可用於樞紐分析表</li>
+                            </ol>
+
+                            <div class="info-box" style="margin-top: 24px;">
+                                <div class="info-box-title">挑戰目標</div>
+                                <p>
+                                    ✓ 成功整合所有分店數據<br>
+                                    ✓ 數據格式統一且乾淨<br>
+                                    ✓ 下個月新增報表時只需重新整理查詢<br>
+                                    ✓ 可以用樞紐分析表分析各分店、各產品表現
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="practice-box">
+                            <h3 class="practice-title">專案二：跨系統數據整合</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                整合來自 ERP 系統（CSV）、CRM 系統（Excel）、網站後台（網頁表格）的數據。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>載入 ERP 系統匯出的 CSV 訂單數據（注意編碼問題）</li>
+                                <li>載入 CRM 系統的客戶資料 Excel 檔</li>
+                                <li>從指定網址抓取產品分類對照表</li>
+                                <li>清理各數據源的格式問題</li>
+                                <li>合併三個數據源（使用適當的聯結類型）</li>
+                                <li>處理資料型態不一致問題</li>
+                                <li>新增計算欄位：客戶生命週期價值（LTV）</li>
+                                <li>群組依據功能計算各客戶的統計指標</li>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <!-- Summary -->
+                    <div class="summary-box">
+                        <h3 class="summary-title">本週學習總結</h3>
+                        <div class="summary-content">
+                            <p>完成本週課程後，你已經掌握 Power Query 的核心技能：</p>
+                            <ul class="summary-list">
+                                <li>Power Query 的概念、優勢與操作介面</li>
+                                <li>從多種來源連接數據（檔案、資料夾、資料庫、網頁）</li>
+                                <li>常用轉換操作（篩選、拆分、合併、取代、清理）</li>
+                                <li>合併與附加查詢（JOIN 與 UNION）</li>
+                                <li>進階轉換（取消樞紐、群組依據）</li>
+                            </ul>
+                            <p style="margin-top: 16px;">
+                                Power Query 是 Excel 數據分析流程中的自動化利器。掌握它之後，原本需要數小時的重複性工作可以縮短為幾分鐘。下週我們將進入 Python 的世界，開始學習 NumPy 和 Pandas，這些工具將帶給你更強大的數據處理能力。Excel 是基礎，Python 是進階，兩者結合將讓你成為全方位的數據分析師。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="lesson-nav">
+                        <a href="week3.html" class="nav-button prev">← 上一週：樞紐分析表</a>
+                        <a href="week5.html" class="nav-button next">下一週：Python 基礎 →</a>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習目標</h4>
+                        <ul class="objective-list">
+                            <li>理解 Power Query 概念</li>
+                            <li>連接多種數據來源</li>
+                            <li>執行常用轉換操作</li>
+                            <li>合併與整合數據</li>
+                            <li>建立自動化流程</li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習資源</h4>
+                        <ul class="resource-list">
+                            <li><a href="#">下載練習檔案</a></li>
+                            <li><a href="#">Power Query 快速參考</a></li>
+                            <li><a href="#">M 語言基礎教學</a></li>
+                            <li><a href="#">常見問題解決方案</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">核心功能</h4>
+                        <ul class="objective-list">
+                            <li>資料來源連接</li>
+                            <li>轉換步驟記錄</li>
+                            <li>合併與附加</li>
+                            <li>取消樞紐</li>
+                            <li>自訂欄位計算</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 12 - Seaborn 統計視覺化 | 數據分析課程</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --border: #e1e8ed;
+            --success: #00b894;
+            --viz-teal: #008080;
+            --viz-coral: #ff6b6b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Noto Sans TC', sans-serif; color: var(--text); background: var(--bg); line-height: 1.7; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+        nav { background: white; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; max-width: 1200px; margin: 0 auto; }
+        .nav-left { display: flex; align-items: center; gap: 24px; }
+        .back-link { text-decoration: none; color: var(--text-light); font-size: 14px; transition: color 0.3s ease; }
+        .back-link:hover { color: var(--viz-teal); }
+        .nav-title { font-size: 16px; font-weight: 600; color: var(--primary); }
+        .week-nav { display: flex; gap: 12px; }
+        .week-nav a { padding: 8px 16px; text-decoration: none; color: var(--text); border: 1px solid var(--border); border-radius: 4px; font-size: 14px; transition: all 0.3s ease; }
+        .week-nav a:hover { border-color: var(--viz-teal); color: var(--viz-teal); }
+
+        .hero { background: linear-gradient(135deg, var(--viz-teal) 0%, #006666 100%); color: white; padding: 60px 0; }
+        .week-label { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 2px; color: var(--viz-coral); margin-bottom: 12px; }
+        .hero h1 { font-size: 42px; font-weight: 700; margin-bottom: 16px; line-height: 1.2; }
+        .hero-meta { display: flex; gap: 32px; margin-top: 24px; flex-wrap: wrap; }
+        .meta-item { display: flex; flex-direction: column; gap: 4px; }
+        .meta-label { font-size: 12px; color: rgba(255, 255, 255, 0.6); text-transform: uppercase; letter-spacing: 1px; }
+        .meta-value { font-size: 16px; font-weight: 500; }
+
+        main { padding: 60px 0; }
+        .content-grid { display: grid; grid-template-columns: 1fr 300px; gap: 48px; }
+        .sidebar { position: sticky; top: 100px; height: fit-content; }
+        .sidebar-section { background: var(--bg-secondary); border: 1px solid var(--border); padding: 24px; margin-bottom: 24px; border-radius: 4px; }
+        .sidebar-title { font-size: 14px; font-weight: 600; color: var(--primary); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; }
+        .objective-list { list-style: none; }
+        .objective-list li { padding: 8px 0; padding-left: 20px; position: relative; font-size: 14px; color: var(--text); }
+        .objective-list li::before { content: '—'; position: absolute; left: 0; color: var(--viz-teal); }
+
+        .section { margin-bottom: 60px; }
+        .section-title { font-size: 28px; font-weight: 700; color: var(--primary); margin-bottom: 24px; padding-bottom: 12px; border-bottom: 2px solid var(--border); }
+        .section-intro { font-size: 17px; color: var(--text-light); line-height: 1.8; margin-bottom: 32px; }
+
+        .lesson-block { background: white; border: 1px solid var(--border); padding: 32px; margin-bottom: 24px; border-radius: 4px; }
+        .lesson-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .lesson-number { background: var(--viz-teal); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+        .lesson-title { font-size: 22px; font-weight: 600; color: var(--primary); }
+        .lesson-content { color: var(--text); line-height: 1.8; }
+        .lesson-content h4 { font-size: 18px; font-weight: 600; color: var(--primary); margin: 24px 0 12px 0; }
+        .lesson-content p { margin-bottom: 16px; }
+        .lesson-content ul { margin-left: 24px; margin-bottom: 16px; }
+        .lesson-content li { margin-bottom: 8px; }
+
+        .code-block { 
+            background: #2d2d2d; 
+            color: #f8f8f2; 
+            border: 1px solid #444; 
+            border-left: 4px solid var(--viz-teal); 
+            padding: 20px; 
+            margin: 20px 0; 
+            border-radius: 4px; 
+            overflow-x: auto; 
+            font-family: 'JetBrains Mono', monospace; 
+            font-size: 14px; 
+            line-height: 1.8;
+            white-space: pre;
+        }
+        .code-block .comment { color: #75715e; }
+        .code-block .keyword { color: #66d9ef; }
+        .code-block .string { color: #e6db74; }
+        .code-block .number { color: #ae81ff; }
+        .code-block .function { color: #a6e22e; }
+
+        .info-box { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 20px; margin: 24px 0; border-radius: 4px; }
+        .info-box-title { font-weight: 600; color: #1976d2; margin-bottom: 8px; font-size: 16px; }
+        .tip-box { background: #f3e5f5; border-left: 4px solid #9c27b0; padding: 20px; margin: 24px 0; border-radius: 4px; }
+        .tip-box-title { font-weight: 600; color: #7b1fa2; margin-bottom: 8px; font-size: 16px; }
+        .success-box { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 20px; margin: 24px 0; border-radius: 4px; }
+        .success-box-title { font-weight: 600; color: #2e7d32; margin-bottom: 8px; font-size: 16px; }
+
+        .data-table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 14px; }
+        .data-table th { background: var(--primary); color: white; padding: 12px; text-align: left; font-weight: 600; }
+        .data-table td { padding: 12px; border-bottom: 1px solid var(--border); }
+        .data-table code { font-family: 'JetBrains Mono', monospace; background: #f5f7fa; padding: 2px 6px; border-radius: 3px; font-size: 13px; }
+
+        .summary-box { background: linear-gradient(135deg, var(--viz-teal) 0%, #006666 100%); color: white; padding: 32px; border-radius: 4px; margin: 40px 0; }
+        .summary-title { font-size: 22px; font-weight: 600; margin-bottom: 16px; }
+        .summary-list { list-style: none; margin-top: 16px; }
+        .summary-list li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-list li::before { content: '—'; position: absolute; left: 0; font-weight: bold; }
+
+        .lesson-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 32px; border-top: 2px solid var(--border); }
+        .nav-button { padding: 16px 32px; text-decoration: none; border: 2px solid var(--viz-teal); border-radius: 4px; font-weight: 600; transition: all 0.3s ease; display: inline-block; }
+        .nav-button.prev { color: var(--viz-teal); }
+        .nav-button.next { background: var(--viz-teal); color: white; }
+
+        @media (max-width: 968px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .sidebar { position: static; }
+            .hero h1 { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="index.html" class="back-link">← 返回課程總覽</a>
+                <div class="nav-title">Week 12</div>
+            </div>
+            <div class="week-nav">
+                <a href="week11.html">← 上一週</a>
+                <a href="week13.html">下一週 →</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="container">
+            <div class="week-label">WEEK 12 / 16 — STATISTICAL VISUALIZATION</div>
+            <h1>Seaborn 統計視覺化</h1>
+            <div class="hero-meta">
+                <div class="meta-item">
+                    <span class="meta-label">學習時數</span>
+                    <span class="meta-value">5 小時</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">難度</span>
+                    <span class="meta-value">中階</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">實作專案</span>
+                    <span class="meta-value">2 個</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div class="container">
+            <div class="content-grid">
+                <div class="main-content">
+                    <section class="section">
+                        <h2 class="section-title">本週學習目標</h2>
+                        <p class="section-intro">
+                            Seaborn 是建立在 Matplotlib 之上的高階視覺化套件，專門用於統計圖表。它提供更美觀的預設樣式、更簡潔的語法，以及專門的統計圖表類型。本週將學習如何使用 Seaborn 製作專業的數據視覺化，包括分佈圖、關係圖、分類圖等，讓你的分析報告更具專業性和說服力。
+                        </p>
+                    </section>
+
+                    <section class="section">
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">12.1</div>
+                                <h3 class="lesson-title">Seaborn 基礎設定</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>導入與樣式設定</h4>
+                                <div class="code-block"><span class="comment"># 導入必要套件</span>
+<span class="keyword">import</span> seaborn <span class="keyword">as</span> sns
+<span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+
+<span class="comment"># 設定 Seaborn 樣式</span>
+sns.<span class="function">set_style</span>(<span class="string">'whitegrid'</span>)
+
+<span class="comment"># 設定調色盤</span>
+sns.<span class="function">set_palette</span>(<span class="string">'husl'</span>)
+
+<span class="comment"># 設定字體大小</span>
+sns.<span class="function">set_context</span>(
+    <span class="string">'notebook'</span>,
+    font_scale=<span class="number">1.2</span>
+)</div>
+
+                                <h4>五種內建樣式</h4>
+                                <div class="code-block"><span class="comment"># 白色網格背景（預設）</span>
+sns.<span class="function">set_style</span>(<span class="string">'whitegrid'</span>)
+
+<span class="comment"># 深色網格背景</span>
+sns.<span class="function">set_style</span>(<span class="string">'darkgrid'</span>)
+
+<span class="comment"># 白色背景無網格</span>
+sns.<span class="function">set_style</span>(<span class="string">'white'</span>)
+
+<span class="comment"># 深色背景無網格</span>
+sns.<span class="function">set_style</span>(<span class="string">'dark'</span>)
+
+<span class="comment"># 刻度線樣式</span>
+sns.<span class="function">set_style</span>(<span class="string">'ticks'</span>)</div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">Seaborn vs Matplotlib</div>
+                                    <p>Seaborn 提供更美觀的預設樣式、更簡潔的語法、內建統計功能。Matplotlib 更靈活可客製化。兩者可完美搭配使用。</p>
+                                </div>
+
+                                <h4>載入內建數據集</h4>
+                                <div class="code-block"><span class="comment"># Seaborn 內建多個示範數據集</span>
+tips = sns.<span class="function">load_dataset</span>(<span class="string">'tips'</span>)
+iris = sns.<span class="function">load_dataset</span>(<span class="string">'iris'</span>)
+titanic = sns.<span class="function">load_dataset</span>(<span class="string">'titanic'</span>)
+
+<span class="comment"># 查看數據</span>
+<span class="function">print</span>(tips.<span class="function">head</span>())</div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">12.2</div>
+                                <h3 class="lesson-title">分佈圖</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>直方圖與密度圖</h4>
+                                <div class="code-block"><span class="comment"># 直方圖 + 密度曲線</span>
+sns.<span class="function">histplot</span>(
+    data=tips,
+    x=<span class="string">'total_bill'</span>,
+    kde=<span class="keyword">True</span>,
+    bins=<span class="number">30</span>
+)
+plt.<span class="function">title</span>(<span class="string">'帳單金額分佈'</span>)
+plt.<span class="function">show</span>()
+
+<span class="comment"># 純密度圖</span>
+sns.<span class="function">kdeplot</span>(
+    data=tips,
+    x=<span class="string">'total_bill'</span>,
+    fill=<span class="keyword">True</span>,
+    alpha=<span class="number">0.5</span>
+)
+plt.<span class="function">show</span>()</div>
+
+                                <h4>分組分佈圖</h4>
+                                <div class="code-block"><span class="comment"># 依類別分組的直方圖</span>
+sns.<span class="function">histplot</span>(
+    data=tips,
+    x=<span class="string">'total_bill'</span>,
+    hue=<span class="string">'time'</span>,
+    kde=<span class="keyword">True</span>,
+    bins=<span class="number">20</span>,
+    alpha=<span class="number">0.6</span>
+)
+plt.<span class="function">title</span>(<span class="string">'午餐vs晚餐帳單分佈'</span>)
+plt.<span class="function">show</span>()</div>
+
+                                <h4>箱型圖與小提琴圖</h4>
+                                <div class="code-block"><span class="comment"># 箱型圖</span>
+sns.<span class="function">boxplot</span>(
+    data=tips,
+    x=<span class="string">'day'</span>,
+    y=<span class="string">'total_bill'</span>,
+    hue=<span class="string">'time'</span>
+)
+plt.<span class="function">title</span>(<span class="string">'各日帳單分佈'</span>)
+plt.<span class="function">show</span>()
+
+<span class="comment"># 小提琴圖（結合箱型圖與密度圖）</span>
+sns.<span class="function">violinplot</span>(
+    data=tips,
+    x=<span class="string">'day'</span>,
+    y=<span class="string">'total_bill'</span>,
+    hue=<span class="string">'time'</span>,
+    split=<span class="keyword">True</span>
+)
+plt.<span class="function">show</span>()</div>
+
+                                <div class="tip-box">
+                                    <div class="tip-box-title">圖表選擇建議</div>
+                                    <p>直方圖適合單一分佈，箱型圖適合比較多個群組，小提琴圖同時展示分佈形狀與統計資訊。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">12.3</div>
+                                <h3 class="lesson-title">關係圖</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>散點圖</h4>
+                                <div class="code-block"><span class="comment"># 基本散點圖</span>
+sns.<span class="function">scatterplot</span>(
+    data=tips,
+    x=<span class="string">'total_bill'</span>,
+    y=<span class="string">'tip'</span>,
+    hue=<span class="string">'time'</span>,
+    size=<span class="string">'size'</span>,
+    sizes=(<span class="number">50</span>, <span class="number">200</span>),
+    alpha=<span class="number">0.7</span>
+)
+plt.<span class="function">title</span>(<span class="string">'帳單vs小費關係'</span>)
+plt.<span class="function">show</span>()</div>
+
+                                <h4>迴歸線圖</h4>
+                                <div class="code-block"><span class="comment"># 散點圖 + 迴歸線 + 信賴區間</span>
+sns.<span class="function">regplot</span>(
+    data=tips,
+    x=<span class="string">'total_bill'</span>,
+    y=<span class="string">'tip'</span>,
+    scatter_kws={<span class="string">'alpha'</span>: <span class="number">0.5</span>},
+    line_kws={<span class="string">'color'</span>: <span class="string">'red'</span>}
+)
+plt.<span class="function">title</span>(<span class="string">'帳單與小費線性關係'</span>)
+plt.<span class="function">show</span>()
+
+<span class="comment"># 分組迴歸線</span>
+sns.<span class="function">lmplot</span>(
+    data=tips,
+    x=<span class="string">'total_bill'</span>,
+    y=<span class="string">'tip'</span>,
+    hue=<span class="string">'time'</span>,
+    height=<span class="number">6</span>,
+    aspect=<span class="number">1.5</span>
+)
+plt.<span class="function">show</span>()</div>
+
+                                <h4>關聯熱圖</h4>
+                                <div class="code-block"><span class="comment"># 計算相關係數矩陣</span>
+corr = tips[[
+    <span class="string">'total_bill'</span>,
+    <span class="string">'tip'</span>,
+    <span class="string">'size'</span>
+]].<span class="function">corr</span>()
+
+<span class="comment"># 繪製熱圖</span>
+sns.<span class="function">heatmap</span>(
+    corr,
+    annot=<span class="keyword">True</span>,
+    cmap=<span class="string">'coolwarm'</span>,
+    center=<span class="number">0</span>,
+    fmt=<span class="string">'.2f'</span>,
+    square=<span class="keyword">True</span>,
+    linewidths=<span class="number">1</span>
+)
+plt.<span class="function">title</span>(<span class="string">'變數相關性矩陣'</span>)
+plt.<span class="function">show</span>()</div>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">熱圖參數說明</div>
+                                    <p>annot=True 顯示數值，cmap 設定配色，center=0 讓 0 在中間色，fmt 設定數值格式，square=True 讓格子為正方形。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">12.4</div>
+                                <h3 class="lesson-title">分類圖與多面板圖</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>計數圖與長條圖</h4>
+                                <div class="code-block"><span class="comment"># 計數圖</span>
+sns.<span class="function">countplot</span>(
+    data=tips,
+    x=<span class="string">'day'</span>,
+    hue=<span class="string">'time'</span>
+)
+plt.<span class="function">title</span>(<span class="string">'各日用餐次數'</span>)
+plt.<span class="function">show</span>()
+
+<span class="comment"># 長條圖（顯示平均值）</span>
+sns.<span class="function">barplot</span>(
+    data=tips,
+    x=<span class="string">'day'</span>,
+    y=<span class="string">'total_bill'</span>,
+    hue=<span class="string">'time'</span>,
+    ci=<span class="number">95</span>
+)
+plt.<span class="function">title</span>(<span class="string">'各日平均帳單'</span>)
+plt.<span class="function">show</span>()</div>
+
+                                <h4>點圖</h4>
+                                <div class="code-block"><span class="comment"># 點圖（適合展示趨勢）</span>
+sns.<span class="function">pointplot</span>(
+    data=tips,
+    x=<span class="string">'day'</span>,
+    y=<span class="string">'total_bill'</span>,
+    hue=<span class="string">'time'</span>,
+    markers=[<span class="string">'o'</span>, <span class="string">'s'</span>],
+    linestyles=[<span class="string">'-'</span>, <span class="string">'--'</span>]
+)
+plt.<span class="function">title</span>(<span class="string">'各日帳單趨勢'</span>)
+plt.<span class="function">show</span>()</div>
+
+                                <h4>FacetGrid 多面板圖</h4>
+                                <div class="code-block"><span class="comment"># 建立多面板網格</span>
+g = sns.<span class="function">FacetGrid</span>(
+    tips,
+    col=<span class="string">'time'</span>,
+    row=<span class="string">'smoker'</span>,
+    height=<span class="number">4</span>,
+    aspect=<span class="number">1.2</span>
+)
+
+<span class="comment"># 在每個面板繪製散點圖</span>
+g.<span class="function">map</span>(
+    sns.scatterplot,
+    <span class="string">'total_bill'</span>,
+    <span class="string">'tip'</span>,
+    alpha=<span class="number">0.6</span>
+)
+
+<span class="comment"># 加入標題</span>
+g.<span class="function">add_legend</span>()
+plt.<span class="function">show</span>()</div>
+
+                                <h4>PairGrid 成對關係圖</h4>
+                                <div class="code-block"><span class="comment"># 自動繪製所有變數的成對關係</span>
+sns.<span class="function">pairplot</span>(
+    tips,
+    hue=<span class="string">'time'</span>,
+    diag_kind=<span class="string">'kde'</span>,
+    markers=[<span class="string">'o'</span>, <span class="string">'s'</span>]
+)
+plt.<span class="function">show</span>()</div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">FacetGrid 使用時機</div>
+                                    <p>當需要依據分類變數拆分數據，在不同子圖中觀察模式時使用。例如：比較不同地區、不同時間段的銷售趨勢。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">12.5</div>
+                                <h3 class="lesson-title">進階技巧與整合</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>客製化調色盤</h4>
+                                <div class="code-block"><span class="comment"># 使用預設調色盤</span>
+sns.<span class="function">set_palette</span>(<span class="string">'Set2'</span>)
+
+<span class="comment"># 自訂顏色列表</span>
+custom_colors = [
+    <span class="string">'#FF6B6B'</span>,
+    <span class="string">'#4ECDC4'</span>,
+    <span class="string">'#45B7D1'</span>
+]
+sns.<span class="function">set_palette</span>(custom_colors)
+
+<span class="comment"># 建立漸層色</span>
+palette = sns.<span class="function">color_palette</span>(
+    <span class="string">'Blues'</span>,
+    n_colors=<span class="number">5</span>
+)
+sns.<span class="function">set_palette</span>(palette)</div>
+
+                                <h4>整合 Matplotlib 客製化</h4>
+                                <div class="code-block"><span class="comment"># 建立圖表</span>
+fig, ax = plt.<span class="function">subplots</span>(
+    figsize=(<span class="number">12</span>, <span class="number">6</span>)
+)
+
+<span class="comment"># 使用 Seaborn 繪圖</span>
+sns.<span class="function">boxplot</span>(
+    data=tips,
+    x=<span class="string">'day'</span>,
+    y=<span class="string">'total_bill'</span>,
+    ax=ax
+)
+
+<span class="comment"># Matplotlib 進階設定</span>
+ax.<span class="function">set_title</span>(
+    <span class="string">'各日帳單分析'</span>,
+    fontsize=<span class="number">16</span>,
+    fontweight=<span class="string">'bold'</span>
+)
+ax.<span class="function">set_xlabel</span>(
+    <span class="string">'星期'</span>,
+    fontsize=<span class="number">12</span>
+)
+ax.<span class="function">set_ylabel</span>(
+    <span class="string">'帳單金額'</span>,
+    fontsize=<span class="number">12</span>
+)
+ax.<span class="function">grid</span>(
+    True,
+    alpha=<span class="number">0.3</span>,
+    linestyle=<span class="string">'--'</span>
+)
+
+plt.<span class="function">tight_layout</span>()
+plt.<span class="function">show</span>()</div>
+
+                                <h4>儲存高品質圖表</h4>
+                                <div class="code-block"><span class="comment"># 儲存 PNG（高解析度）</span>
+plt.<span class="function">savefig</span>(
+    <span class="string">'analysis.png'</span>,
+    dpi=<span class="number">300</span>,
+    bbox_inches=<span class="string">'tight'</span>,
+    facecolor=<span class="string">'white'</span>
+)
+
+<span class="comment"># 儲存 PDF（向量格式）</span>
+plt.<span class="function">savefig</span>(
+    <span class="string">'analysis.pdf'</span>,
+    bbox_inches=<span class="string">'tight'</span>
+)</div>
+
+                                <h4>常用圖表組合範例</h4>
+                                <div class="code-block"><span class="comment"># 建立 2x2 子圖</span>
+fig, axes = plt.<span class="function">subplots</span>(
+    <span class="number">2</span>, <span class="number">2</span>,
+    figsize=(<span class="number">14</span>, <span class="number">12</span>)
+)
+
+<span class="comment"># 子圖 1：直方圖</span>
+sns.<span class="function">histplot</span>(
+    data=tips,
+    x=<span class="string">'total_bill'</span>,
+    kde=<span class="keyword">True</span>,
+    ax=axes[<span class="number">0</span>, <span class="number">0</span>]
+)
+axes[<span class="number">0</span>, <span class="number">0</span>].<span class="function">set_title</span>(<span class="string">'帳單分佈'</span>)
+
+<span class="comment"># 子圖 2：箱型圖</span>
+sns.<span class="function">boxplot</span>(
+    data=tips,
+    x=<span class="string">'day'</span>,
+    y=<span class="string">'total_bill'</span>,
+    ax=axes[<span class="number">0</span>, <span class="number">1</span>]
+)
+axes[<span class="number">0</span>, <span class="number">1</span>].<span class="function">set_title</span>(<span class="string">'各日帳單'</span>)
+
+<span class="comment"># 子圖 3：散點圖</span>
+sns.<span class="function">scatterplot</span>(
+    data=tips,
+    x=<span class="string">'total_bill'</span>,
+    y=<span class="string">'tip'</span>,
+    hue=<span class="string">'time'</span>,
+    ax=axes[<span class="number">1</span>, <span class="number">0</span>]
+)
+axes[<span class="number">1</span>, <span class="number">0</span>].<span class="function">set_title</span>(<span class="string">'帳單vs小費'</span>)
+
+<span class="comment"># 子圖 4：長條圖</span>
+sns.<span class="function">barplot</span>(
+    data=tips,
+    x=<span class="string">'day'</span>,
+    y=<span class="string">'tip'</span>,
+    ax=axes[<span class="number">1</span>, <span class="number">1</span>]
+)
+axes[<span class="number">1</span>, <span class="number">1</span>].<span class="function">set_title</span>(<span class="string">'各日平均小費'</span>)
+
+plt.<span class="function">tight_layout</span>()
+plt.<span class="function">show</span>()</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="summary-box">
+                        <h3 class="summary-title">本週學習總結</h3>
+                        <div class="summary-content">
+                            <p>完成本週課程後，你已經掌握 Seaborn 的核心技能：</p>
+                            <ul class="summary-list">
+                                <li>設定 Seaborn 樣式與調色盤</li>
+                                <li>繪製分佈圖（直方圖、箱型圖、小提琴圖）</li>
+                                <li>繪製關係圖（散點圖、迴歸線、熱圖）</li>
+                                <li>繪製分類圖與多面板圖</li>
+                                <li>整合 Matplotlib 進行進階客製化</li>
+                                <li>製作專業的統計視覺化報告</li>
+                            </ul>
+                            <p style="margin-top: 16px;">
+                                Seaborn 讓統計視覺化變得簡單且美觀。下週我們將進入商業智慧工具的學習，了解如何使用 Tableau 和 Power BI 建立互動式儀表板。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="lesson-nav">
+                        <a href="week11.html" class="nav-button prev">← 上一週：Matplotlib</a>
+                        <a href="week13.html" class="nav-button next">下一週：Tableau 基礎 →</a>
+                    </div>
+                </div>
+
+                <aside class="sidebar">
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習目標</h4>
+                        <ul class="objective-list">
+                            <li>掌握 Seaborn 樣式</li>
+                            <li>繪製分佈與關係圖</li>
+                            <li>使用多面板圖</li>
+                            <li>整合 Matplotlib</li>
+                        </ul>
+                    </div>
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">核心方法</h4>
+                        <ul class="objective-list">
+                            <li>histplot / kdeplot</li>
+                            <li>boxplot / violinplot</li>
+                            <li>scatterplot / regplot</li>
+                            <li>heatmap</li>
+                            <li>FacetGrid / pairplot</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

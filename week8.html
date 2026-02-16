@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 08 - Pandas 數據清理與轉換 | 數據分析課程</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f4c75;
+            --highlight: #3282b8;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --border: #e1e8ed;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --code-bg: #f5f7fa;
+            --pandas-blue: #150458;
+            --pandas-yellow: #ffca3a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--highlight);
+        }
+
+        .nav-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .week-nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .week-nav a {
+            padding: 8px 16px;
+            text-decoration: none;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .week-nav a:hover {
+            border-color: var(--highlight);
+            color: var(--highlight);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--pandas-blue) 0%, #2a1a5e 100%);
+            color: white;
+            padding: 60px 0;
+        }
+
+        .week-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--pandas-yellow);
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 32px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .meta-value {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        main {
+            padding: 60px 0;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 48px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .sidebar-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .objective-list {
+            list-style: none;
+        }
+
+        .objective-list li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .objective-list li::before {
+            content: '—';
+            position: absolute;
+            left: 0;
+            color: var(--pandas-blue);
+        }
+
+        .resource-list {
+            list-style: none;
+        }
+
+        .resource-list li {
+            margin-bottom: 12px;
+        }
+
+        .resource-list a {
+            display: block;
+            padding: 12px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .resource-list a:hover {
+            border-color: var(--pandas-blue);
+            background: var(--bg-secondary);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            min-width: 0;
+        }
+
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-intro {
+            font-size: 17px;
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 32px;
+        }
+
+        /* Lesson Sections */
+        .lesson-block {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 32px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .lesson-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .lesson-number {
+            background: var(--pandas-blue);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .lesson-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .lesson-content {
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        .lesson-content p {
+            margin-bottom: 16px;
+        }
+
+        .lesson-content h4 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 24px 0 12px 0;
+        }
+
+        .lesson-content ul, .lesson-content ol {
+            margin-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        .lesson-content li {
+            margin-bottom: 8px;
+            line-height: 1.7;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            border: 1px solid #444;
+            border-left: 4px solid var(--pandas-blue);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .code-block .comment {
+            color: #75715e;
+        }
+
+        .code-block .keyword {
+            color: #66d9ef;
+        }
+
+        .code-block .string {
+            color: #e6db74;
+        }
+
+        .code-block .number {
+            color: #ae81ff;
+        }
+
+        .code-block .function {
+            color: #a6e22e;
+        }
+
+        .code-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: 1px solid #444;
+            border-left: 4px solid var(--success);
+            padding: 16px 20px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box-title {
+            font-weight: 600;
+            color: #f57c00;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .warning-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Success Box */
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .success-box-title {
+            font-weight: 600;
+            color: #2e7d32;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .success-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Tip Box */
+        .tip-box {
+            background: #f3e5f5;
+            border-left: 4px solid #9c27b0;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .tip-box-title {
+            font-weight: 600;
+            color: #7b1fa2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .tip-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Practice Section */
+        .practice-box {
+            background: var(--bg-secondary);
+            border: 2px solid var(--pandas-blue);
+            padding: 32px;
+            margin: 32px 0;
+            border-radius: 4px;
+        }
+
+        .practice-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .practice-steps {
+            counter-reset: step-counter;
+            list-style: none;
+        }
+
+        .practice-steps li {
+            counter-increment: step-counter;
+            padding-left: 40px;
+            position: relative;
+            margin-bottom: 16px;
+            line-height: 1.7;
+        }
+
+        .practice-steps li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: var(--pandas-blue);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .data-table code {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        /* Summary Box */
+        .summary-box {
+            background: linear-gradient(135deg, var(--pandas-blue) 0%, #2a1a5e 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 4px;
+            margin: 40px 0;
+        }
+
+        .summary-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .summary-content {
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .summary-list {
+            list-style: none;
+            margin-top: 16px;
+        }
+
+        .summary-list li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .summary-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* Navigation Footer */
+        .lesson-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 32px;
+            border-top: 2px solid var(--border);
+        }
+
+        .nav-button {
+            padding: 16px 32px;
+            text-decoration: none;
+            border: 2px solid var(--pandas-blue);
+            border-radius: 4px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .nav-button.prev {
+            color: var(--pandas-blue);
+        }
+
+        .nav-button.next {
+            background: var(--pandas-blue);
+            color: white;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(21, 4, 88, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .lesson-nav {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="index.html" class="back-link">← 返回課程總覽</a>
+                <div class="nav-title">Week 08</div>
+            </div>
+            <div class="week-nav">
+                <a href="week7.html">← 上一週</a>
+                <a href="week9.html">下一週 →</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="container">
+            <div class="week-label">WEEK 08 / 16 — PANDAS DATA CLEANING</div>
+            <h1>Pandas 數據清理與轉換</h1>
+            <div class="hero-meta">
+                <div class="meta-item">
+                    <span class="meta-label">學習時數</span>
+                    <span class="meta-value">6 小時</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">難度</span>
+                    <span class="meta-value">中階到進階</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">實作專案</span>
+                    <span class="meta-value">2 個</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div class="container">
+            <div class="content-grid">
+                <div class="main-content">
+                    <!-- Introduction -->
+                    <section class="section">
+                        <h2 class="section-title">本週學習目標</h2>
+                        <p class="section-intro">
+                            數據分析界有句名言：「80% 的時間花在數據清理，20% 的時間花在分析」。真實世界的數據很少是完美的，常見問題包括缺失值、重複記錄、格式不一致、異常值等。本週將深入學習 Pandas 的數據清理與轉換技巧，包括處理缺失值、資料型態轉換、字串處理、Apply 函數應用等，讓你能將混亂的原始數據轉換為適合分析的乾淨數據。
+                        </p>
+                    </section>
+
+                    <!-- Lesson 1 -->
+                    <section class="section">
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">8.1</div>
+                                <h3 class="lesson-title">處理缺失值（Missing Values）</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>識別缺失值</h4>
+                                <p>Pandas 使用 <code>NaN</code>（Not a Number）、<code>None</code>、<code>pd.NA</code> 表示缺失值。</p>
+
+                                <div class="code-block"><span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+
+df = pd.<span class="function">DataFrame</span>({
+    <span class="string">'姓名'</span>: [<span class="string">'Alice'</span>, <span class="string">'Bob'</span>, <span class="string">'Charlie'</span>, <span class="string">'David'</span>, <span class="string">'Eve'</span>],
+    <span class="string">'年齡'</span>: [<span class="number">25</span>, np.nan, <span class="number">35</span>, <span class="number">28</span>, np.nan],
+    <span class="string">'薪資'</span>: [<span class="number">50000</span>, <span class="number">60000</span>, np.nan, <span class="number">55000</span>, <span class="number">65000</span>],
+    <span class="string">'部門'</span>: [<span class="string">'業務'</span>, <span class="keyword">None</span>, <span class="string">'技術'</span>, <span class="string">'業務'</span>, <span class="string">'技術'</span>]
+})
+
+<span class="comment"># 檢查缺失值</span>
+<span class="function">print</span>(df.<span class="function">isnull</span>())  <span class="comment"># 或 df.isna()</span>
+<span class="function">print</span>(df.<span class="function">notnull</span>())  <span class="comment"># 相反</span>
+
+<span class="comment"># 統計每欄的缺失值數量</span>
+<span class="function">print</span>(df.<span class="function">isnull</span>().<span class="function">sum</span>())
+
+<span class="comment"># 顯示包含缺失值的列</span>
+<span class="function">print</span>(df[df.<span class="function">isnull</span>().<span class="function">any</span>(axis=<span class="number">1</span>)])</div>
+
+                                <div class="code-output">    姓名     年齡     薪資    部門
+0  False  False  False  False
+1  False   True  False   True
+2  False  False   True  False
+3  False  False  False  False
+4  False   True  False  False
+
+姓名    0
+年齡    2
+薪資    1
+部門    1
+dtype: int64</div>
+
+                                <h4>移除缺失值</h4>
+
+                                <div class="code-block"><span class="comment"># 移除任何欄位有缺失值的列（預設）</span>
+df_dropped = df.<span class="function">dropna</span>()
+
+<span class="comment"># 移除所有欄位都是缺失值的列</span>
+df_dropped = df.<span class="function">dropna</span>(how=<span class="string">'all'</span>)
+
+<span class="comment"># 移除特定欄位有缺失值的列</span>
+df_dropped = df.<span class="function">dropna</span>(subset=[<span class="string">'年齡'</span>, <span class="string">'薪資'</span>])
+
+<span class="comment"># 移除缺失值超過 n 個的列</span>
+df_dropped = df.<span class="function">dropna</span>(thresh=<span class="number">3</span>)  <span class="comment"># 至少要有 3 個非缺失值</span>
+
+<span class="comment"># 移除有缺失值的欄</span>
+df_dropped = df.<span class="function">dropna</span>(axis=<span class="number">1</span>)</div>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">注意</div>
+                                    <p><code>dropna()</code> 預設返回新的 DataFrame，不會修改原始資料。若要直接修改原始資料，加上 <code>inplace=True</code> 參數。</p>
+                                </div>
+
+                                <h4>填補缺失值</h4>
+
+                                <p><strong>填補固定值</strong></p>
+                                <div class="code-block"><span class="comment"># 用 0 填補所有缺失值</span>
+df_filled = df.<span class="function">fillna</span>(<span class="number">0</span>)
+
+<span class="comment"># 為不同欄位填補不同值</span>
+df_filled = df.<span class="function">fillna</span>({<span class="string">'年齡'</span>: <span class="number">30</span>, <span class="string">'薪資'</span>: <span class="number">50000</span>, <span class="string">'部門'</span>: <span class="string">'未知'</span>})
+
+<span class="comment"># 只填補特定欄位</span>
+df[<span class="string">'年齡'</span>] = df[<span class="string">'年齡'</span>].<span class="function">fillna</span>(<span class="number">30</span>)</div>
+
+                                <p><strong>填補統計值</strong></p>
+                                <div class="code-block"><span class="comment"># 用平均值填補</span>
+df[<span class="string">'年齡'</span>] = df[<span class="string">'年齡'</span>].<span class="function">fillna</span>(df[<span class="string">'年齡'</span>].<span class="function">mean</span>())
+
+<span class="comment"># 用中位數填補</span>
+df[<span class="string">'薪資'</span>] = df[<span class="string">'薪資'</span>].<span class="function">fillna</span>(df[<span class="string">'薪資'</span>].<span class="function">median</span>())
+
+<span class="comment"># 用眾數填補（分類變數）</span>
+df[<span class="string">'部門'</span>] = df[<span class="string">'部門'</span>].<span class="function">fillna</span>(df[<span class="string">'部門'</span>].<span class="function">mode</span>()[<span class="number">0</span>])</div>
+
+                                <p><strong>前向填補與後向填補</strong></p>
+                                <div class="code-block"><span class="comment"># 前向填補（用前一個值填補）</span>
+df_filled = df.<span class="function">fillna</span>(method=<span class="string">'ffill'</span>)  <span class="comment"># 或 'pad'</span>
+
+<span class="comment"># 後向填補（用後一個值填補）</span>
+df_filled = df.<span class="function">fillna</span>(method=<span class="string">'bfill'</span>)  <span class="comment"># 或 'backfill'</span>
+
+<span class="comment"># 限制填補次數</span>
+df_filled = df.<span class="function">fillna</span>(method=<span class="string">'ffill'</span>, limit=<span class="number">1</span>)</div>
+
+                                <p><strong>插值法填補（適合時間序列）</strong></p>
+                                <div class="code-block"><span class="comment"># 線性插值</span>
+df[<span class="string">'年齡'</span>] = df[<span class="string">'年齡'</span>].<span class="function">interpolate</span>(method=<span class="string">'linear'</span>)
+
+<span class="comment"># 多項式插值</span>
+df[<span class="string">'年齡'</span>] = df[<span class="string">'年齡'</span>].<span class="function">interpolate</span>(method=<span class="string">'polynomial'</span>, order=<span class="number">2</span>)
+
+<span class="comment"># 時間加權插值</span>
+df[<span class="string">'值'</span>] = df[<span class="string">'值'</span>].<span class="function">interpolate</span>(method=<span class="string">'time'</span>)</div>
+
+                                <div class="tip-box">
+                                    <div class="tip-box-title">選擇填補策略</div>
+                                    <p>
+                                        • <strong>數值變數：</strong>平均值（常態分佈）、中位數（有極端值）<br>
+                                        • <strong>分類變數：</strong>眾數、新類別「未知」<br>
+                                        • <strong>時間序列：</strong>前向填補、插值<br>
+                                        • <strong>缺失過多（>30%）：</strong>考慮刪除該欄位
+                                    </p>
+                                </div>
+
+                                <h4>替換特定值</h4>
+
+                                <div class="code-block"><span class="comment"># 將特定值視為缺失值</span>
+df = df.<span class="function">replace</span>([<span class="string">'-'</span>, <span class="string">'N/A'</span>, <span class="string">'unknown'</span>], np.nan)
+
+<span class="comment"># 替換值</span>
+df[<span class="string">'性別'</span>] = df[<span class="string">'性別'</span>].<span class="function">replace</span>({<span class="string">'M'</span>: <span class="string">'男'</span>, <span class="string">'F'</span>: <span class="string">'女'</span>})
+
+<span class="comment"># 使用正則表達式替換</span>
+df[<span class="string">'電話'</span>] = df[<span class="string">'電話'</span>].<span class="function">replace</span>(<span class="string">r'\D'</span>, <span class="string">''</span>, regex=<span class="keyword">True</span>)  <span class="comment"># 移除非數字字元</span></div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">8.2</div>
+                                <h3 class="lesson-title">資料型態轉換</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>查看與轉換型態</h4>
+
+                                <div class="code-block"><span class="comment"># 查看各欄位的型態</span>
+<span class="function">print</span>(df.<span class="function">dtypes</span>)
+
+<span class="comment"># 查看特定欄位型態</span>
+<span class="function">print</span>(df[<span class="string">'年齡'</span>].dtype)
+
+<span class="comment"># 轉換單一欄位型態</span>
+df[<span class="string">'年齡'</span>] = df[<span class="string">'年齡'</span>].<span class="function">astype</span>(<span class="function">int</span>)
+df[<span class="string">'薪資'</span>] = df[<span class="string">'薪資'</span>].<span class="function">astype</span>(<span class="function">float</span>)
+df[<span class="string">'部門'</span>] = df[<span class="string">'部門'</span>].<span class="function">astype</span>(<span class="function">str</span>)
+
+<span class="comment"># 同時轉換多個欄位</span>
+df = df.<span class="function">astype</span>({<span class="string">'年齡'</span>: <span class="function">int</span>, <span class="string">'薪資'</span>: <span class="function">float</span>})</div>
+
+                                <div class="code-output">姓名      object
+年齡     float64
+薪資     float64
+部門      object
+dtype: object</div>
+
+                                <h4>處理數值字串</h4>
+
+                                <div class="code-block"><span class="comment"># 移除千分位逗號後轉數值</span>
+df[<span class="string">'價格'</span>] = df[<span class="string">'價格'</span>].<span class="function">str</span>.<span class="function">replace</span>(<span class="string">','</span>, <span class="string">''</span>).<span class="function">astype</span>(<span class="function">float</span>)
+
+<span class="comment"># 移除貨幣符號後轉數值</span>
+df[<span class="string">'金額'</span>] = df[<span class="string">'金額'</span>].<span class="function">str</span>.<span class="function">replace</span>(<span class="string">'$'</span>, <span class="string">''</span>).<span class="function">astype</span>(<span class="function">float</span>)
+
+<span class="comment"># 轉換百分比</span>
+df[<span class="string">'比例'</span>] = df[<span class="string">'比例'</span>].<span class="function">str</span>.<span class="function">rstrip</span>(<span class="string">'%'</span>).<span class="function">astype</span>(<span class="function">float</span>) / <span class="number">100</span>
+
+<span class="comment"># 安全轉換（錯誤不中斷）</span>
+df[<span class="string">'數值'</span>] = pd.<span class="function">to_numeric</span>(df[<span class="string">'數值'</span>], errors=<span class="string">'coerce'</span>)  <span class="comment"># 無法轉換的變 NaN</span></div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">errors 參數</div>
+                                    <p>
+                                        • <code>errors='raise'</code>：遇到錯誤就中斷（預設）<br>
+                                        • <code>errors='coerce'</code>：無法轉換的值變成 NaN<br>
+                                        • <code>errors='ignore'</code>：保持原樣不轉換
+                                    </p>
+                                </div>
+
+                                <h4>日期時間轉換</h4>
+
+                                <div class="code-block"><span class="comment"># 轉換為日期型態</span>
+df[<span class="string">'日期'</span>] = pd.<span class="function">to_datetime</span>(df[<span class="string">'日期'</span>])
+
+<span class="comment"># 指定日期格式</span>
+df[<span class="string">'日期'</span>] = pd.<span class="function">to_datetime</span>(df[<span class="string">'日期'</span>], format=<span class="string">'%Y/%m/%d'</span>)
+
+<span class="comment"># 處理無效日期</span>
+df[<span class="string">'日期'</span>] = pd.<span class="function">to_datetime</span>(df[<span class="string">'日期'</span>], errors=<span class="string">'coerce'</span>)
+
+<span class="comment"># 從多個欄位組合日期</span>
+df[<span class="string">'日期'</span>] = pd.<span class="function">to_datetime</span>(df[[<span class="string">'年'</span>, <span class="string">'月'</span>, <span class="string">'日'</span>]])
+
+<span class="comment"># 提取日期元素</span>
+df[<span class="string">'年'</span>] = df[<span class="string">'日期'</span>].dt.year
+df[<span class="string">'月'</span>] = df[<span class="string">'日期'</span>].dt.month
+df[<span class="string">'日'</span>] = df[<span class="string">'日期'</span>].dt.day
+df[<span class="string">'星期'</span>] = df[<span class="string">'日期'</span>].dt.dayofweek  <span class="comment"># 0=週一, 6=週日</span>
+df[<span class="string">'季度'</span>] = df[<span class="string">'日期'</span>].dt.quarter</div>
+
+                                <h4>類別型態（Category）</h4>
+                                <p>對於重複值多的分類變數，使用 Category 型態可節省記憶體並提升效能。</p>
+
+                                <div class="code-block"><span class="comment"># 轉換為類別型態</span>
+df[<span class="string">'部門'</span>] = df[<span class="string">'部門'</span>].<span class="function">astype</span>(<span class="string">'category'</span>)
+
+<span class="comment"># 查看類別</span>
+<span class="function">print</span>(df[<span class="string">'部門'</span>].cat.categories)
+
+<span class="comment"># 重新命名類別</span>
+df[<span class="string">'部門'</span>].cat.<span class="function">rename_categories</span>({<span class="string">'業務'</span>: <span class="string">'Sales'</span>, <span class="string">'技術'</span>: <span class="string">'Tech'</span>})
+
+<span class="comment"># 新增類別</span>
+df[<span class="string">'部門'</span>].cat.<span class="function">add_categories</span>([<span class="string">'行政'</span>])
+
+<span class="comment"># 有序類別（可排序）</span>
+df[<span class="string">'等級'</span>] = pd.<span class="function">Categorical</span>(
+    df[<span class="string">'等級'</span>], 
+    categories=[<span class="string">'初級'</span>, <span class="string">'中級'</span>, <span class="string">'高級'</span>], 
+    ordered=<span class="keyword">True</span>
+)</div>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">Category 的優勢</div>
+                                    <p>對於「性別」（男/女）、「部門」等只有少數不同值的欄位，使用 Category 可節省 50-90% 的記憶體，並加快群組運算速度。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">8.3</div>
+                                <h3 class="lesson-title">字串處理</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>基本字串操作</h4>
+                                <p>Pandas 提供 <code>.str</code> 屬性來對字串欄位進行向量化操作。</p>
+
+                                <div class="code-block">df = pd.<span class="function">DataFrame</span>({
+    <span class="string">'姓名'</span>: [<span class="string">'  Alice Wang  '</span>, <span class="string">'bob CHEN'</span>, <span class="string">'Charlie Lin'</span>],
+    <span class="string">'Email'</span>: [<span class="string">'alice@GMAIL.com'</span>, <span class="string">'bob@yahoo.com'</span>, <span class="string">'charlie@HOTMAIL.com'</span>]
+})
+
+<span class="comment"># 轉大小寫</span>
+df[<span class="string">'姓名_大寫'</span>] = df[<span class="string">'姓名'</span>].<span class="function">str</span>.<span class="function">upper</span>()
+df[<span class="string">'姓名_小寫'</span>] = df[<span class="string">'姓名'</span>].<span class="function">str</span>.<span class="function">lower</span>()
+df[<span class="string">'姓名_首字母大寫'</span>] = df[<span class="string">'姓名'</span>].<span class="function">str</span>.<span class="function">title</span>()
+
+<span class="comment"># 去除空白</span>
+df[<span class="string">'姓名'</span>] = df[<span class="string">'姓名'</span>].<span class="function">str</span>.<span class="function">strip</span>()      <span class="comment"># 前後空白</span>
+df[<span class="string">'姓名'</span>] = df[<span class="string">'姓名'</span>].<span class="function">str</span>.<span class="function">lstrip</span>()     <span class="comment"># 左側空白</span>
+df[<span class="string">'姓名'</span>] = df[<span class="string">'姓名'</span>].<span class="function">str</span>.<span class="function">rstrip</span>()     <span class="comment"># 右側空白</span>
+
+<span class="comment"># 字串長度</span>
+df[<span class="string">'姓名長度'</span>] = df[<span class="string">'姓名'</span>].<span class="function">str</span>.<span class="function">len</span>()
+
+<span class="comment"># 檢查開頭/結尾</span>
+df[<span class="string">'Gmail用戶'</span>] = df[<span class="string">'Email'</span>].<span class="function">str</span>.<span class="function">endswith</span>(<span class="string">'@gmail.com'</span>)
+df[<span class="string">'姓王'</span>] = df[<span class="string">'姓名'</span>].<span class="function">str</span>.<span class="function">startswith</span>(<span class="string">'王'</span>)</div>
+
+                                <h4>字串包含與搜尋</h4>
+
+                                <div class="code-block"><span class="comment"># 檢查是否包含特定字串</span>
+df[<span class="string">'包含Chen'</span>] = df[<span class="string">'姓名'</span>].<span class="function">str</span>.<span class="function">contains</span>(<span class="string">'Chen'</span>, case=<span class="keyword">False</span>)  <span class="comment"># 不區分大小寫</span>
+
+<span class="comment"># 使用正則表達式</span>
+df[<span class="string">'包含數字'</span>] = df[<span class="string">'姓名'</span>].<span class="function">str</span>.<span class="function">contains</span>(<span class="string">r'\d'</span>)  <span class="comment"># \d 匹配數字</span>
+
+<span class="comment"># 找出位置</span>
+df[<span class="string">'@位置'</span>] = df[<span class="string">'Email'</span>].<span class="function">str</span>.<span class="function">find</span>(<span class="string">'@'</span>)  <span class="comment"># 找不到返回 -1</span>
+
+<span class="comment"># 計算出現次數</span>
+df[<span class="string">'a次數'</span>] = df[<span class="string">'姓名'</span>].<span class="function">str</span>.<span class="function">count</span>(<span class="string">'a'</span>)</div>
+
+                                <h4>字串取代與分割</h4>
+
+                                <div class="code-block"><span class="comment"># 取代字串</span>
+df[<span class="string">'Email_乾淨'</span>] = df[<span class="string">'Email'</span>].<span class="function">str</span>.<span class="function">replace</span>(<span class="string">'@gmail.com'</span>, <span class="string">'@gmail'</span>)
+
+<span class="comment"># 使用正則表達式取代</span>
+df[<span class="string">'姓名_無空白'</span>] = df[<span class="string">'姓名'</span>].<span class="function">str</span>.<span class="function">replace</span>(<span class="string">r'\s+'</span>, <span class="string">''</span>, regex=<span class="keyword">True</span>)
+
+<span class="comment"># 分割字串</span>
+df[<span class="string">'用戶名'</span>] = df[<span class="string">'Email'</span>].<span class="function">str</span>.<span class="function">split</span>(<span class="string">'@'</span>).<span class="function">str</span>[<span class="number">0</span>]  <span class="comment"># 取第一部分</span>
+df[<span class="string">'網域'</span>] = df[<span class="string">'Email'</span>].<span class="function">str</span>.<span class="function">split</span>(<span class="string">'@'</span>).<span class="function">str</span>[<span class="number">1</span>]    <span class="comment"># 取第二部分</span>
+
+<span class="comment"># 分割成多個欄位</span>
+df[[<span class="string">'姓'</span>, <span class="string">'名'</span>]] = df[<span class="string">'姓名'</span>].<span class="function">str</span>.<span class="function">split</span>(<span class="string">' '</span>, expand=<span class="keyword">True</span>)
+
+<span class="comment"># 串接字串</span>
+df[<span class="string">'全名'</span>] = df[<span class="string">'姓'</span>] + <span class="string">' '</span> + df[<span class="string">'名'</span>]</div>
+
+                                <h4>擷取字串</h4>
+
+                                <div class="code-block"><span class="comment"># 切片</span>
+df[<span class="string">'前3字'</span>] = df[<span class="string">'姓名'</span>].<span class="function">str</span>[:<span class="number">3</span>]
+df[<span class="string">'後3字'</span>] = df[<span class="string">'姓名'</span>].<span class="function">str</span>[-<span class="number">3</span>:]
+
+<span class="comment"># 使用正則表達式擷取</span>
+df[<span class="string">'數字'</span>] = df[<span class="string">'文字'</span>].<span class="function">str</span>.<span class="function">extract</span>(<span class="string">r'(\d+)'</span>)  <span class="comment"># 擷取第一組數字</span>
+
+<span class="comment"># 擷取多個群組</span>
+df[[<span class="string">'用戶'</span>, <span class="string">'網域'</span>]] = df[<span class="string">'Email'</span>].<span class="function">str</span>.<span class="function">extract</span>(<span class="string">r'(.+)@(.+)'</span>)</div>
+
+                                <div class="tip-box">
+                                    <div class="tip-box-title">常用正則表達式</div>
+                                    <p>
+                                        • <code>\d</code>：數字<br>
+                                        • <code>\w</code>：字母、數字、底線<br>
+                                        • <code>\s</code>：空白字元<br>
+                                        • <code>+</code>：一個或多個<br>
+                                        • <code>*</code>：零個或多個<br>
+                                        • <code>.</code>：任意字元<br>
+                                        • <code>^</code>：開頭、<code>$</code>：結尾
+                                    </p>
+                                </div>
+
+                                <h4>實用字串處理範例</h4>
+
+                                <div class="code-block"><span class="comment"># 清理電話號碼（只保留數字）</span>
+df[<span class="string">'電話'</span>] = df[<span class="string">'電話'</span>].<span class="function">str</span>.<span class="function">replace</span>(<span class="string">r'\D'</span>, <span class="string">''</span>, regex=<span class="keyword">True</span>)
+
+<span class="comment"># 標準化地址格式</span>
+df[<span class="string">'地址'</span>] = df[<span class="string">'地址'</span>].<span class="function">str</span>.<span class="function">replace</span>(<span class="string">'台'</span>, <span class="string">'臺'</span>).<span class="function">str</span>.<span class="function">strip</span>()
+
+<span class="comment"># 從身分證號提取性別（台灣）</span>
+df[<span class="string">'性別'</span>] = df[<span class="string">'身分證'</span>].<span class="function">str</span>[<span class="number">1</span>].<span class="function">apply</span>(<span class="keyword">lambda</span> x: <span class="string">'男'</span> <span class="keyword">if</span> x == <span class="string">'1'</span> <span class="keyword">else</span> <span class="string">'女'</span>)
+
+<span class="comment"># 提取網域名稱</span>
+df[<span class="string">'網域'</span>] = df[<span class="string">'Email'</span>].<span class="function">str</span>.<span class="function">extract</span>(<span class="string">r'@(.+?)\.'</span>)  <span class="comment"># gmail, yahoo 等</span></div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">8.4</div>
+                                <h3 class="lesson-title">Apply 函數應用</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>Apply 基礎</h4>
+                                <p><code>apply()</code> 讓你能對每一列或每一欄套用自訂函數，是 Pandas 最靈活的工具之一。</p>
+
+                                <div class="code-block"><span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+
+df = pd.<span class="function">DataFrame</span>({
+    <span class="string">'姓名'</span>: [<span class="string">'Alice'</span>, <span class="string">'Bob'</span>, <span class="string">'Charlie'</span>],
+    <span class="string">'分數'</span>: [<span class="number">85</span>, <span class="number">92</span>, <span class="number">78</span>]
+})
+
+<span class="comment"># 對單一欄位使用 apply</span>
+<span class="keyword">def</span> <span class="function">grade</span>(score):
+    <span class="keyword">if</span> score >= <span class="number">90</span>:
+        <span class="keyword">return</span> <span class="string">'A'</span>
+    <span class="keyword">elif</span> score >= <span class="number">80</span>:
+        <span class="keyword">return</span> <span class="string">'B'</span>
+    <span class="keyword">else</span>:
+        <span class="keyword">return</span> <span class="string">'C'</span>
+
+df[<span class="string">'等級'</span>] = df[<span class="string">'分數'</span>].<span class="function">apply</span>(grade)
+
+<span class="comment"># 使用 lambda 函數（簡短的匿名函數）</span>
+df[<span class="string">'及格'</span>] = df[<span class="string">'分數'</span>].<span class="function">apply</span>(<span class="keyword">lambda</span> x: <span class="string">'通過'</span> <span class="keyword">if</span> x >= <span class="number">60</span> <span class="keyword">else</span> <span class="string">'不通過'</span>)</div>
+
+                                <h4>對整列套用函數</h4>
+
+                                <div class="code-block">df = pd.<span class="function">DataFrame</span>({
+    <span class="string">'數學'</span>: [<span class="number">85</span>, <span class="number">92</span>, <span class="number">78</span>],
+    <span class="string">'英文'</span>: [<span class="number">90</span>, <span class="number">88</span>, <span class="number">95</span>],
+    <span class="string">'自然'</span>: [<span class="number">88</span>, <span class="number">85</span>, <span class="number">82</span>]
+})
+
+<span class="comment"># 計算每列的平均（axis=1 表示對列操作）</span>
+df[<span class="string">'平均'</span>] = df[[<span class="string">'數學'</span>, <span class="string">'英文'</span>, <span class="string">'自然'</span>]].<span class="function">mean</span>(axis=<span class="number">1</span>)
+
+<span class="comment"># 使用 apply 對每列套用函數</span>
+<span class="keyword">def</span> <span class="function">best_subject</span>(row):
+    <span class="keyword">if</span> row[<span class="string">'數學'</span>] > row[<span class="string">'英文'</span>] <span class="keyword">and</span> row[<span class="string">'數學'</span>] > row[<span class="string">'自然'</span>]:
+        <span class="keyword">return</span> <span class="string">'數學'</span>
+    <span class="keyword">elif</span> row[<span class="string">'英文'</span>] > row[<span class="string">'自然'</span>]:
+        <span class="keyword">return</span> <span class="string">'英文'</span>
+    <span class="keyword">else</span>:
+        <span class="keyword">return</span> <span class="string">'自然'</span>
+
+df[<span class="string">'最佳科目'</span>] = df.<span class="function">apply</span>(best_subject, axis=<span class="number">1</span>)</div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">axis 參數</div>
+                                    <p>
+                                        • <code>axis=0</code> 或不指定：對每欄套用函數（上下方向）<br>
+                                        • <code>axis=1</code>：對每列套用函數（左右方向）
+                                    </p>
+                                </div>
+
+                                <h4>返回多個值</h4>
+
+                                <div class="code-block"><span class="comment"># 返回 Series（會展開成多個欄位）</span>
+<span class="keyword">def</span> <span class="function">stats</span>(row):
+    <span class="keyword">return</span> pd.<span class="function">Series</span>({
+        <span class="string">'總分'</span>: row.<span class="function">sum</span>(),
+        <span class="string">'平均'</span>: row.<span class="function">mean</span>(),
+        <span class="string">'最高'</span>: row.<span class="function">max</span>()
+    })
+
+df[[<span class="string">'總分'</span>, <span class="string">'平均'</span>, <span class="string">'最高'</span>]] = df[[<span class="string">'數學'</span>, <span class="string">'英文'</span>]].<span class="function">apply</span>(stats, axis=<span class="number">1</span>)</div>
+
+                                <h4>Apply vs 向量化運算</h4>
+
+                                <div class="code-block"><span class="comment"># 不好的做法（慢）</span>
+df[<span class="string">'加10'</span>] = df[<span class="string">'分數'</span>].<span class="function">apply</span>(<span class="keyword">lambda</span> x: x + <span class="number">10</span>)
+
+<span class="comment"># 好的做法（快很多）</span>
+df[<span class="string">'加10'</span>] = df[<span class="string">'分數'</span>] + <span class="number">10</span></div>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">效能考量</div>
+                                    <p>只在必要時使用 apply（如複雜邏輯判斷）。對於簡單運算，向量化運算比 apply 快 10-100 倍。優先順序：向量化 > NumPy 函數 > apply > 迴圈</p>
+                                </div>
+
+                                <h4>實用 Apply 範例</h4>
+
+                                <div class="code-block"><span class="comment"># BMI 計算</span>
+<span class="keyword">def</span> <span class="function">calculate_bmi</span>(row):
+    height_m = row[<span class="string">'身高'</span>] / <span class="number">100</span>
+    <span class="keyword">return</span> row[<span class="string">'體重'</span>] / (height_m ** <span class="number">2</span>)
+
+df[<span class="string">'BMI'</span>] = df.<span class="function">apply</span>(calculate_bmi, axis=<span class="number">1</span>)
+
+<span class="comment"># 依照多條件分類</span>
+<span class="keyword">def</span> <span class="function">categorize</span>(row):
+    <span class="keyword">if</span> row[<span class="string">'年齡'</span>] < <span class="number">30</span> <span class="keyword">and</span> row[<span class="string">'薪資'</span>] < <span class="number">50000</span>:
+        <span class="keyword">return</span> <span class="string">'新進員工'</span>
+    <span class="keyword">elif</span> row[<span class="string">'年齡'</span>] >= <span class="number">50</span> <span class="keyword">or</span> row[<span class="string">'薪資'</span>] > <span class="number">100000</span>:
+        <span class="keyword">return</span> <span class="string">'資深員工'</span>
+    <span class="keyword">else</span>:
+        <span class="keyword">return</span> <span class="string">'一般員工'</span>
+
+df[<span class="string">'類別'</span>] = df.<span class="function">apply</span>(categorize, axis=<span class="number">1</span>)
+
+<span class="comment"># 條件組合字串</span>
+<span class="keyword">def</span> <span class="function">format_name</span>(row):
+    <span class="keyword">return</span> <span class="string">f"{row['姓']} {row['名']} ({row['部門']})"</span>
+
+df[<span class="string">'完整資訊'</span>] = df.<span class="function">apply</span>(format_name, axis=<span class="number">1</span>)</div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">8.5</div>
+                                <h3 class="lesson-title">處理重複值與異常值</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>識別與移除重複值</h4>
+
+                                <div class="code-block"><span class="comment"># 檢查重複列</span>
+<span class="function">print</span>(df.<span class="function">duplicated</span>())  <span class="comment"># 返回布林 Series</span>
+
+<span class="comment"># 顯示重複的列</span>
+<span class="function">print</span>(df[df.<span class="function">duplicated</span>()])
+
+<span class="comment"># 統計重複數量</span>
+<span class="function">print</span>(df.<span class="function">duplicated</span>().<span class="function">sum</span>())
+
+<span class="comment"># 移除重複列（保留第一次出現）</span>
+df_unique = df.<span class="function">drop_duplicates</span>()
+
+<span class="comment"># 保留最後一次出現</span>
+df_unique = df.<span class="function">drop_duplicates</span>(keep=<span class="string">'last'</span>)
+
+<span class="comment"># 基於特定欄位判斷重複</span>
+df_unique = df.<span class="function">drop_duplicates</span>(subset=[<span class="string">'姓名'</span>, <span class="string">'Email'</span>])
+
+<span class="comment"># 全部刪除（包括第一次出現）</span>
+df_unique = df.<span class="function">drop_duplicates</span>(keep=<span class="keyword">False</span>)</div>
+
+                                <h4>識別異常值</h4>
+
+                                <p><strong>使用統計方法</strong></p>
+                                <div class="code-block"><span class="comment"># 計算 Z-score（標準分數）</span>
+<span class="keyword">from</span> scipy <span class="keyword">import</span> stats
+df[<span class="string">'Z-score'</span>] = stats.<span class="function">zscore</span>(df[<span class="string">'薪資'</span>])
+
+<span class="comment"># 標記異常值（|Z-score| > 3）</span>
+df[<span class="string">'異常'</span>] = <span class="function">abs</span>(df[<span class="string">'Z-score'</span>]) > <span class="number">3</span>
+
+<span class="comment"># IQR 方法（四分位距）</span>
+Q1 = df[<span class="string">'薪資'</span>].<span class="function">quantile</span>(<span class="number">0.25</span>)
+Q3 = df[<span class="string">'薪資'</span>].<span class="function">quantile</span>(<span class="number">0.75</span>)
+IQR = Q3 - Q1
+
+lower_bound = Q1 - <span class="number">1.5</span> * IQR
+upper_bound = Q3 + <span class="number">1.5</span> * IQR
+
+<span class="comment"># 篩選非異常值</span>
+df_clean = df[(df[<span class="string">'薪資'</span>] >= lower_bound) & (df[<span class="string">'薪資'</span>] <= upper_bound)]</div>
+
+                                <p><strong>使用條件判斷</strong></p>
+                                <div class="code-block"><span class="comment"># 標記明顯不合理的值</span>
+df[<span class="string">'年齡異常'</span>] = (df[<span class="string">'年齡'</span>] < <span class="number">0</span>) | (df[<span class="string">'年齡'</span>] > <span class="number">120</span>)
+df[<span class="string">'薪資異常'</span>] = (df[<span class="string">'薪資'</span>] < <span class="number">0</span>) | (df[<span class="string">'薪資'</span>] > <span class="number">1000000</span>)
+
+<span class="comment"># 移除異常值</span>
+df_clean = df[~df[<span class="string">'年齡異常'</span>] & ~df[<span class="string">'薪資異常'</span>]]</div>
+
+                                <h4>處理異常值</h4>
+
+                                <div class="code-block"><span class="comment"># 方法 1: 刪除異常值</span>
+df_clean = df[df[<span class="string">'薪資'</span>].<span class="function">between</span>(lower_bound, upper_bound)]
+
+<span class="comment"># 方法 2: 用邊界值替換（Winsorization）</span>
+df[<span class="string">'薪資_調整'</span>] = df[<span class="string">'薪資'</span>].<span class="function">clip</span>(lower=lower_bound, upper=upper_bound)
+
+<span class="comment"># 方法 3: 用中位數/平均數替換</span>
+median_salary = df[<span class="string">'薪資'</span>].<span class="function">median</span>()
+df.<span class="function">loc</span>[df[<span class="string">'薪資'</span>] > upper_bound, <span class="string">'薪資'</span>] = median_salary
+
+<span class="comment"># 方法 4: 標記為缺失值後再填補</span>
+df.<span class="function">loc</span>[df[<span class="string">'年齡異常'</span>], <span class="string">'年齡'</span>] = np.nan</div>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">異常值處理策略</div>
+                                    <p>
+                                        • <strong>確認真偽：</strong>先確認是資料錯誤還是真實極端值<br>
+                                        • <strong>保留記錄：</strong>建議保留原始數據，在新欄位標記/調整<br>
+                                        • <strong>業務導向：</strong>處理方式要符合業務邏輯（如薪資異常可能是高階主管）
+                                    </p>
+                                </div>
+
+                                <h4>數據標準化</h4>
+
+                                <div class="code-block"><span class="comment"># Min-Max 標準化（0-1 之間）</span>
+df[<span class="string">'薪資_標準化'</span>] = (df[<span class="string">'薪資'</span>] - df[<span class="string">'薪資'</span>].<span class="function">min</span>()) / (df[<span class="string">'薪資'</span>].<span class="function">max</span>() - df[<span class="string">'薪資'</span>].<span class="function">min</span>())
+
+<span class="comment"># Z-score 標準化（平均為 0，標準差為 1）</span>
+df[<span class="string">'薪資_標準化'</span>] = (df[<span class="string">'薪資'</span>] - df[<span class="string">'薪資'</span>].<span class="function">mean</span>()) / df[<span class="string">'薪資'</span>].<span class="function">std</span>()</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Practice -->
+                    <section class="section">
+                        <h2 class="section-title">實作練習</h2>
+                        
+                        <div class="practice-box">
+                            <h3 class="practice-title">練習一：清理混亂的客戶數據</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                你收到一份客戶資料，包含各種數據品質問題，需要全面清理。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>建立或讀取包含以下問題的客戶數據：缺失值、重複記錄、格式不一致</li>
+                                <li>檢視並統計各欄位的缺失值數量</li>
+                                <li>移除完全重複的記錄</li>
+                                <li>清理電話號碼格式（統一為純數字）</li>
+                                <li>將年齡的缺失值填補為平均值</li>
+                                <li>標準化地址格式（移除多餘空白、統一「台」為「臺」）</li>
+                                <li>將 Email 轉為小寫</li>
+                                <li>檢查並處理年齡異常值（<0 或 >120）</li>
+                                <li>使用 apply 根據消費金額分類客戶等級（VIP/一般/新客）</li>
+                                <li>輸出清理後的數據並製作清理報告</li>
+                            </ol>
+                        </div>
+
+                        <div class="practice-box">
+                            <h3 class="practice-title">練習二：產品數據轉換與分析</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                處理產品銷售數據，進行格式轉換與數據增強。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>讀取產品數據（產品名稱、價格字串、日期、庫存）</li>
+                                <li>將價格從字串（含逗號和貨幣符號）轉為數值</li>
+                                <li>轉換日期格式並提取年、月、季度資訊</li>
+                                <li>使用字串處理從產品名稱中提取品牌和型號</li>
+                                <li>根據價格區間分類產品（低價/中價/高價）</li>
+                                <li>使用 apply 計算每個產品的庫存健康度（基於銷量和庫存比例）</li>
+                                <li>識別並處理價格異常值</li>
+                                <li>新增「促銷建議」欄位（根據庫存量和銷售速度）</li>
+                                <li>將產品轉換為 Category 型態節省記憶體</li>
+                                <li>輸出處理後的數據並比較前後記憶體使用</li>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <!-- Summary -->
+                    <div class="summary-box">
+                        <h3 class="summary-title">本週學習總結</h3>
+                        <div class="summary-content">
+                            <p>完成本週課程後，你已經掌握 Pandas 數據清理的核心技能：</p>
+                            <ul class="summary-list">
+                                <li>識別、移除與填補缺失值的多種策略</li>
+                                <li>資料型態轉換（數值、日期、類別）</li>
+                                <li>字串處理與正則表達式應用</li>
+                                <li>使用 apply 函數處理複雜邏輯</li>
+                                <li>處理重複值與異常值</li>
+                                <li>數據標準化與格式統一</li>
+                            </ul>
+                            <p style="margin-top: 16px;">
+                                數據清理是數據分析中最耗時但也最重要的環節。乾淨的數據是後續分析的基礎，垃圾進垃圾出（Garbage In, Garbage Out）。下週我們將學習 Pandas 的群組分析與合併功能，包括 GroupBy、Merge、Join 等進階操作，讓你能進行更複雜的數據分析。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="lesson-nav">
+                        <a href="week7.html" class="nav-button prev">← 上一週：Pandas 入門</a>
+                        <a href="week9.html" class="nav-button next">下一週：群組分析 →</a>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習目標</h4>
+                        <ul class="objective-list">
+                            <li>處理缺失值與重複值</li>
+                            <li>資料型態轉換</li>
+                            <li>字串處理技巧</li>
+                            <li>Apply 函數應用</li>
+                            <li>異常值檢測與處理</li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習資源</h4>
+                        <ul class="resource-list">
+                            <li><a href="#">數據清理完整指南</a></li>
+                            <li><a href="#">正則表達式速查表</a></li>
+                            <li><a href="#">Apply 函數範例庫</a></li>
+                            <li><a href="#">練習題解答</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">核心方法</h4>
+                        <ul class="objective-list">
+                            <li>dropna / fillna</li>
+                            <li>astype / to_numeric</li>
+                            <li>.str 字串方法</li>
+                            <li>apply / lambda</li>
+                            <li>drop_duplicates</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

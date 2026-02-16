@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 10 - Pandas 數據合併與連接 | 數據分析課程</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f4c75;
+            --highlight: #3282b8;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --border: #e1e8ed;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --code-bg: #f5f7fa;
+            --pandas-blue: #150458;
+            --pandas-yellow: #ffca3a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--highlight);
+        }
+
+        .nav-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .week-nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .week-nav a {
+            padding: 8px 16px;
+            text-decoration: none;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .week-nav a:hover {
+            border-color: var(--highlight);
+            color: var(--highlight);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--pandas-blue) 0%, #2a1a5e 100%);
+            color: white;
+            padding: 60px 0;
+        }
+
+        .week-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--pandas-yellow);
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 32px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .meta-value {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        main {
+            padding: 60px 0;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 48px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .sidebar-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .objective-list {
+            list-style: none;
+        }
+
+        .objective-list li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .objective-list li::before {
+            content: '—';
+            position: absolute;
+            left: 0;
+            color: var(--pandas-blue);
+        }
+
+        .resource-list {
+            list-style: none;
+        }
+
+        .resource-list li {
+            margin-bottom: 12px;
+        }
+
+        .resource-list a {
+            display: block;
+            padding: 12px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .resource-list a:hover {
+            border-color: var(--pandas-blue);
+            background: var(--bg-secondary);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            min-width: 0;
+        }
+
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-intro {
+            font-size: 17px;
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 32px;
+        }
+
+        /* Lesson Sections */
+        .lesson-block {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 32px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .lesson-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .lesson-number {
+            background: var(--pandas-blue);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .lesson-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .lesson-content {
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        .lesson-content p {
+            margin-bottom: 16px;
+        }
+
+        .lesson-content h4 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 24px 0 12px 0;
+        }
+
+        .lesson-content ul, .lesson-content ol {
+            margin-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        .lesson-content li {
+            margin-bottom: 8px;
+            line-height: 1.7;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            border: 1px solid #444;
+            border-left: 4px solid var(--pandas-blue);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .code-block .comment {
+            color: #75715e;
+        }
+
+        .code-block .keyword {
+            color: #66d9ef;
+        }
+
+        .code-block .string {
+            color: #e6db74;
+        }
+
+        .code-block .number {
+            color: #ae81ff;
+        }
+
+        .code-block .function {
+            color: #a6e22e;
+        }
+
+        .code-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: 1px solid #444;
+            border-left: 4px solid var(--success);
+            padding: 16px 20px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box-title {
+            font-weight: 600;
+            color: #f57c00;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .warning-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Success Box */
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .success-box-title {
+            font-weight: 600;
+            color: #2e7d32;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .success-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Tip Box */
+        .tip-box {
+            background: #f3e5f5;
+            border-left: 4px solid #9c27b0;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .tip-box-title {
+            font-weight: 600;
+            color: #7b1fa2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .tip-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Practice Section */
+        .practice-box {
+            background: var(--bg-secondary);
+            border: 2px solid var(--pandas-blue);
+            padding: 32px;
+            margin: 32px 0;
+            border-radius: 4px;
+        }
+
+        .practice-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .practice-steps {
+            counter-reset: step-counter;
+            list-style: none;
+        }
+
+        .practice-steps li {
+            counter-increment: step-counter;
+            padding-left: 40px;
+            position: relative;
+            margin-bottom: 16px;
+            line-height: 1.7;
+        }
+
+        .practice-steps li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: var(--pandas-blue);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .data-table code {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        /* Summary Box */
+        .summary-box {
+            background: linear-gradient(135deg, var(--pandas-blue) 0%, #2a1a5e 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 4px;
+            margin: 40px 0;
+        }
+
+        .summary-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .summary-content {
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .summary-list {
+            list-style: none;
+            margin-top: 16px;
+        }
+
+        .summary-list li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .summary-list li::before {
+            content: '—';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* Navigation Footer */
+        .lesson-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 32px;
+            border-top: 2px solid var(--border);
+        }
+
+        .nav-button {
+            padding: 16px 32px;
+            text-decoration: none;
+            border: 2px solid var(--pandas-blue);
+            border-radius: 4px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .nav-button.prev {
+            color: var(--pandas-blue);
+        }
+
+        .nav-button.next {
+            background: var(--pandas-blue);
+            color: white;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(21, 4, 88, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .lesson-nav {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="index.html" class="back-link">← 返回課程總覽</a>
+                <div class="nav-title">Week 10</div>
+            </div>
+            <div class="week-nav">
+                <a href="week9.html">← 上一週</a>
+                <a href="week11.html">下一週 →</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="container">
+            <div class="week-label">WEEK 10 / 16 — PANDAS MERGE & JOIN</div>
+            <h1>Pandas 數據合併與連接</h1>
+            <div class="hero-meta">
+                <div class="meta-item">
+                    <span class="meta-label">學習時數</span>
+                    <span class="meta-value">6 小時</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">難度</span>
+                    <span class="meta-value">進階</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">實作專案</span>
+                    <span class="meta-value">2 個</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div class="container">
+            <div class="content-grid">
+                <div class="main-content">
+                    <!-- Introduction -->
+                    <section class="section">
+                        <h2 class="section-title">本週學習目標</h2>
+                        <p class="section-intro">
+                            在真實的數據分析工作中，數據很少存在於單一表格。客戶資料在一個資料庫、訂單記錄在另一個系統、產品資訊又在第三個地方。如何將這些分散的數據整合在一起？這就是本週的核心主題。我們將學習 Pandas 的三大合併工具：Merge（類似 SQL JOIN）、Join（基於索引的合併）、Concat（堆疊數據），以及如何處理合併時的各種狀況，讓你能像拼圖一樣將數據完美組合。
+                        </p>
+                    </section>
+
+                    <!-- Lesson Content -->
+                    <section class="section">
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">10.1</div>
+                                <h3 class="lesson-title">Concat：堆疊數據</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>垂直堆疊（預設）</h4>
+                                <p>將多個 DataFrame 上下堆疊，類似 SQL 的 UNION ALL。</p>
+
+                                <div class="code-block"><span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+
+df1 = pd.<span class="function">DataFrame</span>({
+    <span class="string">'姓名'</span>: [<span class="string">'Alice'</span>, <span class="string">'Bob'</span>],
+    <span class="string">'分數'</span>: [<span class="number">85</span>, <span class="number">90</span>]
+})
+
+df2 = pd.<span class="function">DataFrame</span>({
+    <span class="string">'姓名'</span>: [<span class="string">'Charlie'</span>, <span class="string">'David'</span>],
+    <span class="string">'分數'</span>: [<span class="number">78</span>, <span class="number">92</span>]
+})
+
+<span class="comment"># 垂直堆疊</span>
+result = pd.<span class="function">concat</span>([df1, df2])
+<span class="function">print</span>(result)</div>
+
+                                <div class="code-output">      姓名  分數
+0   Alice  85
+1     Bob  90
+0 Charlie  78
+1   David  92</div>
+
+                                <p>注意索引重複了！可以使用 ignore_index 重設索引：</p>
+
+                                <div class="code-block">result = pd.<span class="function">concat</span>([df1, df2], ignore_index=<span class="keyword">True</span>)
+<span class="function">print</span>(result)</div>
+
+                                <div class="code-output">      姓名  分數
+0   Alice  85
+1     Bob  90
+2 Charlie  78
+3   David  92</div>
+
+                                <h4>水平堆疊</h4>
+
+                                <div class="code-block">df1 = pd.<span class="function">DataFrame</span>({
+    <span class="string">'姓名'</span>: [<span class="string">'Alice'</span>, <span class="string">'Bob'</span>],
+    <span class="string">'數學'</span>: [<span class="number">85</span>, <span class="number">90</span>]
+})
+
+df2 = pd.<span class="function">DataFrame</span>({
+    <span class="string">'英文'</span>: [<span class="number">88</span>, <span class="number">92</span>],
+    <span class="string">'自然'</span>: [<span class="number">90</span>, <span class="number">87</span>]
+})
+
+<span class="comment"># 水平堆疊（axis=1）</span>
+result = pd.<span class="function">concat</span>([df1, df2], axis=<span class="number">1</span>)
+<span class="function">print</span>(result)</div>
+
+                                <div class="code-output">    姓名  數學  英文  自然
+0  Alice  85  88  90
+1    Bob  90  92  87</div>
+
+                                <h4>處理欄位不一致</h4>
+
+                                <div class="code-block">df1 = pd.<span class="function">DataFrame</span>({
+    <span class="string">'姓名'</span>: [<span class="string">'Alice'</span>],
+    <span class="string">'數學'</span>: [<span class="number">85</span>],
+    <span class="string">'英文'</span>: [<span class="number">88</span>]
+})
+
+df2 = pd.<span class="function">DataFrame</span>({
+    <span class="string">'姓名'</span>: [<span class="string">'Bob'</span>],
+    <span class="string">'數學'</span>: [<span class="number">90</span>],
+    <span class="string">'自然'</span>: [<span class="number">87</span>]  <span class="comment"># 欄位不同</span>
+})
+
+<span class="comment"># 外聯集（預設）：保留所有欄位，缺失值填 NaN</span>
+result = pd.<span class="function">concat</span>([df1, df2], ignore_index=<span class="keyword">True</span>)
+<span class="function">print</span>(result)
+
+<span class="comment"># 內聯集：只保留共同欄位</span>
+result = pd.<span class="function">concat</span>([df1, df2], join=<span class="string">'inner'</span>, ignore_index=<span class="keyword">True</span>)
+<span class="function">print</span>(result)</div>
+
+                                <div class="code-output">    姓名  數學   英文   自然
+0  Alice  85  88.0  NaN
+1    Bob  90  NaN  87.0
+
+    姓名  數學
+0  Alice  85
+1    Bob  90</div>
+
+                                <h4>加入識別標籤</h4>
+
+                                <div class="code-block"><span class="comment"># 加入 keys 標示數據來源</span>
+result = pd.<span class="function">concat</span>(
+    [df1, df2], 
+    keys=[<span class="string">'班級A'</span>, <span class="string">'班級B'</span>],
+    names=[<span class="string">'班級'</span>, <span class="string">'學號'</span>]
+)
+<span class="function">print</span>(result)</div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">Concat 使用時機</div>
+                                    <p>
+                                        使用 concat 當你需要：<br>
+                                        — 合併結構相同的多個數據表（如每月報表）<br>
+                                        — 為 DataFrame 新增欄位或列<br>
+                                        — 保留數據來源標籤
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">10.2</div>
+                                <h3 class="lesson-title">Merge：關聯式合併</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>基本 Merge（類似 SQL JOIN）</h4>
+
+                                <div class="code-block">customers = pd.<span class="function">DataFrame</span>({
+    <span class="string">'客戶ID'</span>: [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>],
+    <span class="string">'姓名'</span>: [<span class="string">'Alice'</span>, <span class="string">'Bob'</span>, <span class="string">'Charlie'</span>, <span class="string">'David'</span>]
+})
+
+orders = pd.<span class="function">DataFrame</span>({
+    <span class="string">'訂單ID'</span>: [<span class="number">101</span>, <span class="number">102</span>, <span class="number">103</span>],
+    <span class="string">'客戶ID'</span>: [<span class="number">1</span>, <span class="number">2</span>, <span class="number">1</span>],
+    <span class="string">'金額'</span>: [<span class="number">1000</span>, <span class="number">1500</span>, <span class="number">2000</span>]
+})
+
+<span class="comment"># 基本合併（內聯接 inner join）</span>
+result = pd.<span class="function">merge</span>(customers, orders, on=<span class="string">'客戶ID'</span>)
+<span class="function">print</span>(result)</div>
+
+                                <div class="code-output">   客戶ID     姓名  訂單ID   金額
+0     1   Alice   101  1000
+1     1   Alice   103  2000
+2     2     Bob   102  1500</div>
+
+                                <h4>四種聯接類型</h4>
+
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>類型</th>
+                                            <th>說明</th>
+                                            <th>何時使用</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>inner</code></td>
+                                            <td>只保留兩表都有的資料</td>
+                                            <td>只要完全匹配的記錄</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>left</code></td>
+                                            <td>保留左表所有資料</td>
+                                            <td>主表是客戶，想知道每個客戶的訂單（沒訂單也要列出）</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>right</code></td>
+                                            <td>保留右表所有資料</td>
+                                            <td>較少使用，通常調換順序改用 left</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>outer</code></td>
+                                            <td>保留兩表所有資料</td>
+                                            <td>要看兩表的完整資料，找出差異</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="code-block"><span class="comment"># 左聯接（保留所有客戶）</span>
+result = pd.<span class="function">merge</span>(customers, orders, on=<span class="string">'客戶ID'</span>, how=<span class="string">'left'</span>)
+<span class="function">print</span>(result)</div>
+
+                                <div class="code-output">   客戶ID      姓名   訂單ID      金額
+0     1    Alice   101.0  1000.0
+1     1    Alice   103.0  2000.0
+2     2      Bob   102.0  1500.0
+3     3  Charlie     NaN     NaN
+4     4    David     NaN     NaN</div>
+
+                                <h4>多欄位聯接</h4>
+
+                                <div class="code-block">df1 = pd.<span class="function">DataFrame</span>({
+    <span class="string">'年'</span>: [<span class="number">2024</span>, <span class="number">2024</span>, <span class="number">2025</span>],
+    <span class="string">'月'</span>: [<span class="number">1</span>, <span class="number">2</span>, <span class="number">1</span>],
+    <span class="string">'銷量'</span>: [<span class="number">100</span>, <span class="number">150</span>, <span class="number">200</span>]
+})
+
+df2 = pd.<span class="function">DataFrame</span>({
+    <span class="string">'年'</span>: [<span class="number">2024</span>, <span class="number">2024</span>],
+    <span class="string">'月'</span>: [<span class="number">1</span>, <span class="number">2</span>],
+    <span class="string">'目標'</span>: [<span class="number">120</span>, <span class="number">140</span>]
+})
+
+<span class="comment"># 根據多個欄位聯接</span>
+result = pd.<span class="function">merge</span>(df1, df2, on=[<span class="string">'年'</span>, <span class="string">'月'</span>], how=<span class="string">'left'</span>)
+<span class="function">print</span>(result)</div>
+
+                                <div class="code-output">     年  月  銷量    目標
+0  2024  1  100  120.0
+1  2024  2  150  140.0
+2  2025  1  200    NaN</div>
+
+                                <h4>欄位名稱不同時的聯接</h4>
+
+                                <div class="code-block">df1 = pd.<span class="function">DataFrame</span>({
+    <span class="string">'員工編號'</span>: [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>],
+    <span class="string">'姓名'</span>: [<span class="string">'Alice'</span>, <span class="string">'Bob'</span>, <span class="string">'Charlie'</span>]
+})
+
+df2 = pd.<span class="function">DataFrame</span>({
+    <span class="string">'EMP_ID'</span>: [<span class="number">1</span>, <span class="number">2</span>, <span class="number">4</span>],
+    <span class="string">'薪資'</span>: [<span class="number">50000</span>, <span class="number">60000</span>, <span class="number">55000</span>]
+})
+
+<span class="comment"># 指定左右表不同的聯接欄位</span>
+result = pd.<span class="function">merge</span>(df1, df2, left_on=<span class="string">'員工編號'</span>, right_on=<span class="string">'EMP_ID'</span>, how=<span class="string">'left'</span>)
+<span class="function">print</span>(result)</div>
+
+                                <div class="code-output">   員工編號      姓名  EMP_ID      薪資
+0     1    Alice     1.0  50000.0
+1     2      Bob     2.0  60000.0
+2     3  Charlie     NaN      NaN</div>
+
+                                <h4>處理重複欄位名稱</h4>
+
+                                <div class="code-block">df1 = pd.<span class="function">DataFrame</span>({
+    <span class="string">'ID'</span>: [<span class="number">1</span>, <span class="number">2</span>],
+    <span class="string">'姓名'</span>: [<span class="string">'Alice'</span>, <span class="string">'Bob'</span>],
+    <span class="string">'地址'</span>: [<span class="string">'台北'</span>, <span class="string">'台中'</span>]
+})
+
+df2 = pd.<span class="function">DataFrame</span>({
+    <span class="string">'ID'</span>: [<span class="number">1</span>, <span class="number">2</span>],
+    <span class="string">'姓名'</span>: [<span class="string">'Alice Wang'</span>, <span class="string">'Bob Chen'</span>],
+    <span class="string">'部門'</span>: [<span class="string">'業務'</span>, <span class="string">'技術'</span>]
+})
+
+<span class="comment"># 使用 suffixes 處理重複欄位</span>
+result = pd.<span class="function">merge</span>(df1, df2, on=<span class="string">'ID'</span>, suffixes=(<span class="string">'_客戶'</span>, <span class="string">'_員工'</span>))
+<span class="function">print</span>(result)</div>
+
+                                <div class="code-output">   ID  姓名_客戶  地址      姓名_員工  部門
+0   1    Alice  台北  Alice Wang  業務
+1   2      Bob  台中    Bob Chen  技術</div>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">Merge 常見錯誤</div>
+                                    <p>
+                                        — 忘記指定 how 參數，預設是 inner，可能遺失數據<br>
+                                        — 聯接鍵有重複值，導致結果列數暴增（笛卡爾積）<br>
+                                        — 聯接鍵的資料型態不一致（如一個是字串、一個是數字）<br>
+                                        — 沒處理欄位名稱衝突，導致結果混亂
+                                    </p>
+                                </div>
+
+                                <h4>驗證聯接結果</h4>
+
+                                <div class="code-block"><span class="comment"># 使用 indicator 參數查看匹配狀況</span>
+result = pd.<span class="function">merge</span>(customers, orders, on=<span class="string">'客戶ID'</span>, how=<span class="string">'outer'</span>, indicator=<span class="keyword">True</span>)
+<span class="function">print</span>(result)
+
+<span class="comment"># 檢查匹配統計</span>
+<span class="function">print</span>(result[<span class="string">'_merge'</span>].<span class="function">value_counts</span>())</div>
+
+                                <div class="code-output">   客戶ID      姓名   訂單ID      金額      _merge
+0     1    Alice   101.0  1000.0        both
+1     1    Alice   103.0  2000.0        both
+2     2      Bob   102.0  1500.0        both
+3     3  Charlie     NaN     NaN   left_only
+4     4    David     NaN     NaN   left_only
+
+both         3
+left_only    2
+Name: _merge, dtype: int64</div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">10.3</div>
+                                <h3 class="lesson-title">Join：基於索引的合併</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>基本 Join</h4>
+                                <p>Join 是 merge 的簡化版本，專門用於基於索引的合併。</p>
+
+                                <div class="code-block">df1 = pd.<span class="function">DataFrame</span>({
+    <span class="string">'數學'</span>: [<span class="number">85</span>, <span class="number">90</span>, <span class="number">78</span>],
+    <span class="string">'英文'</span>: [<span class="number">88</span>, <span class="number">92</span>, <span class="number">85</span>]
+}, index=[<span class="string">'Alice'</span>, <span class="string">'Bob'</span>, <span class="string">'Charlie'</span>])
+
+df2 = pd.<span class="function">DataFrame</span>({
+    <span class="string">'自然'</span>: [<span class="number">90</span>, <span class="number">87</span>, <span class="number">82</span>],
+    <span class="string">'社會'</span>: [<span class="number">85</span>, <span class="number">88</span>, <span class="number">90</span>]
+}, index=[<span class="string">'Alice'</span>, <span class="string">'Bob'</span>, <span class="string">'David'</span>])
+
+<span class="comment"># 使用 join（預設 left join）</span>
+result = df1.<span class="function">join</span>(df2)
+<span class="function">print</span>(result)
+
+<span class="comment"># 指定 join 類型</span>
+result = df1.<span class="function">join</span>(df2, how=<span class="string">'outer'</span>)
+<span class="function">print</span>(result)</div>
+
+                                <div class="code-output">         數學  英文   自然   社會
+Alice    85  88  90.0  85.0
+Bob      90  92  87.0  88.0
+Charlie  78  85   NaN   NaN
+
+         數學   英文   自然   社會
+Alice   85.0  88.0  90.0  85.0
+Bob     90.0  92.0  87.0  88.0
+Charlie 78.0  85.0   NaN   NaN
+David    NaN   NaN  82.0  90.0</div>
+
+                                <h4>Join 與 Merge 的等價寫法</h4>
+
+                                <div class="code-block"><span class="comment"># 使用 join</span>
+result = df1.<span class="function">join</span>(df2, how=<span class="string">'left'</span>)
+
+<span class="comment"># 等價於 merge（基於索引）</span>
+result = pd.<span class="function">merge</span>(df1, df2, left_index=<span class="keyword">True</span>, right_index=<span class="keyword">True</span>, how=<span class="string">'left'</span>)</div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">Join vs Merge</div>
+                                    <p>
+                                        — <strong>join：</strong>更簡潔，適合基於索引的合併<br>
+                                        — <strong>merge：</strong>更靈活，可以指定任意欄位<br>
+                                        — 實務上 merge 使用更廣泛，因為數據通常有專門的鍵值欄位
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">10.4</div>
+                                <h3 class="lesson-title">實戰技巧與最佳實踐</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>合併多個 DataFrame</h4>
+
+                                <div class="code-block"><span class="comment"># 方法 1：連續 merge</span>
+result = df1.<span class="function">merge</span>(df2, on=<span class="string">'ID'</span>).<span class="function">merge</span>(df3, on=<span class="string">'ID'</span>)
+
+<span class="comment"># 方法 2：使用 reduce（更優雅）</span>
+<span class="keyword">from</span> functools <span class="keyword">import</span> reduce
+
+dfs = [df1, df2, df3]
+result = <span class="function">reduce</span>(<span class="keyword">lambda</span> left, right: pd.<span class="function">merge</span>(left, right, on=<span class="string">'ID'</span>), dfs)</div>
+
+                                <h4>處理一對多關係</h4>
+
+                                <div class="code-block"><span class="comment"># 一個客戶有多筆訂單</span>
+customers = pd.<span class="function">DataFrame</span>({
+    <span class="string">'客戶ID'</span>: [<span class="number">1</span>, <span class="number">2</span>],
+    <span class="string">'姓名'</span>: [<span class="string">'Alice'</span>, <span class="string">'Bob'</span>]
+})
+
+orders = pd.<span class="function">DataFrame</span>({
+    <span class="string">'訂單ID'</span>: [<span class="number">101</span>, <span class="number">102</span>, <span class="number">103</span>],
+    <span class="string">'客戶ID'</span>: [<span class="number">1</span>, <span class="number">1</span>, <span class="number">2</span>],
+    <span class="string">'金額'</span>: [<span class="number">1000</span>, <span class="number">1500</span>, <span class="number">2000</span>]
+})
+
+<span class="comment"># 合併後客戶資料會重複</span>
+result = pd.<span class="function">merge</span>(customers, orders, on=<span class="string">'客戶ID'</span>)
+<span class="function">print</span>(result)
+
+<span class="comment"># 如果只要每個客戶的訂單總額</span>
+order_summary = orders.<span class="function">groupby</span>(<span class="string">'客戶ID'</span>)[<span class="string">'金額'</span>].<span class="function">sum</span>().<span class="function">reset_index</span>()
+order_summary.columns = [<span class="string">'客戶ID'</span>, <span class="string">'總金額'</span>]
+result = pd.<span class="function">merge</span>(customers, order_summary, on=<span class="string">'客戶ID'</span>)
+<span class="function">print</span>(result)</div>
+
+                                <h4>處理多對多關係</h4>
+
+                                <div class="code-block"><span class="comment"># 學生與課程的多對多關係</span>
+students = pd.<span class="function">DataFrame</span>({
+    <span class="string">'學號'</span>: [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>],
+    <span class="string">'姓名'</span>: [<span class="string">'Alice'</span>, <span class="string">'Bob'</span>, <span class="string">'Charlie'</span>]
+})
+
+courses = pd.<span class="function">DataFrame</span>({
+    <span class="string">'課程ID'</span>: [<span class="string">'A'</span>, <span class="string">'B'</span>],
+    <span class="string">'課程名稱'</span>: [<span class="string">'數學'</span>, <span class="string">'英文'</span>]
+})
+
+enrollment = pd.<span class="function">DataFrame</span>({
+    <span class="string">'學號'</span>: [<span class="number">1</span>, <span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>],
+    <span class="string">'課程ID'</span>: [<span class="string">'A'</span>, <span class="string">'B'</span>, <span class="string">'A'</span>, <span class="string">'B'</span>],
+    <span class="string">'分數'</span>: [<span class="number">85</span>, <span class="number">90</span>, <span class="number">88</span>, <span class="number">92</span>]
+})
+
+<span class="comment"># 需要透過中介表 enrollment 連接</span>
+result = enrollment.<span class="function">merge</span>(students, on=<span class="string">'學號'</span>).<span class="function">merge</span>(courses, on=<span class="string">'課程ID'</span>)
+<span class="function">print</span>(result)</div>
+
+                                <h4>效能優化技巧</h4>
+
+                                <div class="code-block"><span class="comment"># 1. 先篩選再合併（減少數據量）</span>
+large_df_filtered = large_df[large_df[<span class="string">'日期'</span>] >= <span class="string">'2024-01-01'</span>]
+result = pd.<span class="function">merge</span>(small_df, large_df_filtered, on=<span class="string">'ID'</span>)
+
+<span class="comment"># 2. 先去重再合併</span>
+df_unique = df.<span class="function">drop_duplicates</span>(subset=<span class="string">'ID'</span>)
+result = pd.<span class="function">merge</span>(df1, df_unique, on=<span class="string">'ID'</span>)
+
+<span class="comment"># 3. 使用 Category 型態（聯接鍵）</span>
+df1[<span class="string">'部門'</span>] = df1[<span class="string">'部門'</span>].<span class="function">astype</span>(<span class="string">'category'</span>)
+df2[<span class="string">'部門'</span>] = df2[<span class="string">'部門'</span>].<span class="function">astype</span>(<span class="string">'category'</span>)</div>
+
+                                <h4>合併後的數據檢查</h4>
+
+                                <div class="code-block"><span class="comment"># 檢查合併前後的列數</span>
+<span class="function">print</span>(<span class="string">f"合併前：df1={<span class="function">len</span>(df1)}列, df2={<span class="function">len</span>(df2)}列"</span>)
+result = pd.<span class="function">merge</span>(df1, df2, on=<span class="string">'ID'</span>, how=<span class="string">'left'</span>)
+<span class="function">print</span>(<span class="string">f"合併後：{<span class="function">len</span>(result)}列"</span>)
+
+<span class="comment"># 檢查匹配率</span>
+result = pd.<span class="function">merge</span>(df1, df2, on=<span class="string">'ID'</span>, how=<span class="string">'left'</span>, indicator=<span class="keyword">True</span>)
+match_rate = (result[<span class="string">'_merge'</span>] == <span class="string">'both'</span>).<span class="function">sum</span>() / <span class="function">len</span>(result)
+<span class="function">print</span>(<span class="string">f"匹配率：{match_rate:<span class="number">.1</span>%}"</span>)
+
+<span class="comment"># 檢查是否有意外的重複</span>
+<span class="keyword">if</span> <span class="function">len</span>(result) > <span class="function">len</span>(df1):
+    <span class="function">print</span>(<span class="string">"警告：結果列數超過左表，可能有多對多關係"</span>)</div>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">合併最佳實踐</div>
+                                    <p>
+                                        1. 合併前檢查鍵值是否唯一（避免笛卡爾積）<br>
+                                        2. 明確指定 how 參數（不要依賴預設值）<br>
+                                        3. 使用 indicator 參數驗證匹配狀況<br>
+                                        4. 檢查合併前後的列數變化<br>
+                                        5. 處理欄位名稱衝突（使用 suffixes）<br>
+                                        6. 大數據集先篩選再合併
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Practice -->
+                    <section class="section">
+                        <h2 class="section-title">實作練習</h2>
+                        
+                        <div class="practice-box">
+                            <h3 class="practice-title">練習一：電商訂單分析系統</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                整合客戶、訂單、產品三個資料表，建立完整的訂單分析數據。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>建立三個表：客戶表（客戶ID、姓名、地區）、訂單表（訂單ID、客戶ID、產品ID、數量、日期）、產品表（產品ID、產品名、單價、類別）</li>
+                                <li>合併訂單與客戶資料，確保保留所有訂單</li>
+                                <li>加入產品資訊，計算每筆訂單的金額</li>
+                                <li>檢查是否有客戶未下過訂單</li>
+                                <li>檢查是否有產品從未被訂購</li>
+                                <li>計算每個地區的總銷售額</li>
+                                <li>找出每個產品類別的銷售冠軍</li>
+                                <li>使用 indicator 驗證合併完整性</li>
+                                <li>處理可能存在的數據異常（如訂單對應不存在的產品）</li>
+                                <li>輸出最終的完整訂單分析表</li>
+                            </ol>
+                        </div>
+
+                        <div class="practice-box">
+                            <h3 class="practice-title">練習二：多分店銷售數據整合</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                整合多個分店的銷售數據並進行跨店分析。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>建立三個分店的銷售數據（每個分店一個 DataFrame）</li>
+                                <li>使用 concat 垂直堆疊所有分店數據，加入分店識別標籤</li>
+                                <li>建立產品主檔（產品ID、產品名、成本、建議售價）</li>
+                                <li>合併銷售數據與產品主檔</li>
+                                <li>計算每筆交易的利潤（售價 - 成本）× 數量</li>
+                                <li>找出各分店最暢銷的前 5 名產品</li>
+                                <li>比較各分店的平均客單價</li>
+                                <li>建立每月各分店的銷售總表（使用 pivot_table）</li>
+                                <li>檢查是否有產品在某些分店缺貨（未出現在銷售記錄中）</li>
+                                <li>製作跨店產品銷售對比報表</li>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <!-- Summary -->
+                    <div class="summary-box">
+                        <h3 class="summary-title">本週學習總結</h3>
+                        <div class="summary-content">
+                            <p>完成本週課程後，你已經掌握 Pandas 數據合併的核心技能：</p>
+                            <ul class="summary-list">
+                                <li>使用 concat 堆疊數據（垂直與水平）</li>
+                                <li>掌握 merge 的四種聯接類型</li>
+                                <li>處理多欄位聯接與欄位名稱衝突</li>
+                                <li>使用 join 進行基於索引的合併</li>
+                                <li>處理一對多與多對多關係</li>
+                                <li>驗證合併結果與效能優化</li>
+                            </ul>
+                            <p style="margin-top: 16px;">
+                                數據合併是數據分析中的關鍵技能，讓你能整合來自不同來源的數據進行全面分析。至此，我們完成了 Pandas 的核心學習（10 週課程的 Python 階段）。下週開始將進入視覺化工具的學習，包括 Matplotlib、Seaborn 等，讓你能將分析結果用圖表清晰呈現。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="lesson-nav">
+                        <a href="week9.html" class="nav-button prev">← 上一週：群組分析</a>
+                        <a href="week11.html" class="nav-button next">下一週：資料視覺化 →</a>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習目標</h4>
+                        <ul class="objective-list">
+                            <li>掌握 Concat 堆疊</li>
+                            <li>理解四種聯接類型</li>
+                            <li>使用 Merge 與 Join</li>
+                            <li>處理複雜關聯關係</li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習資源</h4>
+                        <ul class="resource-list">
+                            <li><a href="#">Merge 完整指南</a></li>
+                            <li><a href="#">聯接類型速查表</a></li>
+                            <li><a href="#">實戰案例庫</a></li>
+                            <li><a href="#">練習題解答</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">核心方法</h4>
+                        <ul class="objective-list">
+                            <li>pd.concat</li>
+                            <li>pd.merge</li>
+                            <li>df.join</li>
+                            <li>indicator 參數</li>
+                            <li>suffixes 處理</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

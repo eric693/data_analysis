@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 03 - 樞紐分析表深度應用 | 數據分析課程</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f4c75;
+            --highlight: #3282b8;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --border: #e1e8ed;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --code-bg: #f5f7fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--highlight);
+        }
+
+        .nav-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .week-nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .week-nav a {
+            padding: 8px 16px;
+            text-decoration: none;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .week-nav a:hover {
+            border-color: var(--highlight);
+            color: var(--highlight);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 60px 0;
+        }
+
+        .week-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--highlight);
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 32px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .meta-value {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        main {
+            padding: 60px 0;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 48px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .sidebar-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .objective-list {
+            list-style: none;
+        }
+
+        .objective-list li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .objective-list li::before {
+            content: '—';
+            position: absolute;
+            left: 0;
+            color: var(--highlight);
+        }
+
+        .resource-list {
+            list-style: none;
+        }
+
+        .resource-list li {
+            margin-bottom: 12px;
+        }
+
+        .resource-list a {
+            display: block;
+            padding: 12px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .resource-list a:hover {
+            border-color: var(--highlight);
+            background: var(--bg-secondary);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            min-width: 0;
+        }
+
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-intro {
+            font-size: 17px;
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 32px;
+        }
+
+        /* Lesson Sections */
+        .lesson-block {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 32px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .lesson-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .lesson-number {
+            background: var(--highlight);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .lesson-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .lesson-content {
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        .lesson-content p {
+            margin-bottom: 16px;
+        }
+
+        .lesson-content h4 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 24px 0 12px 0;
+        }
+
+        .lesson-content ul, .lesson-content ol {
+            margin-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        .lesson-content li {
+            margin-bottom: 8px;
+            line-height: 1.7;
+        }
+
+        /* Step List */
+        .step-list {
+            counter-reset: step;
+            list-style: none;
+            margin: 24px 0;
+        }
+
+        .step-list li {
+            counter-increment: step;
+            padding-left: 48px;
+            position: relative;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .step-list li:last-child {
+            border-bottom: none;
+        }
+
+        .step-list li::before {
+            content: "步驟 " counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-weight: 600;
+            color: var(--highlight);
+            font-size: 14px;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box-title {
+            font-weight: 600;
+            color: #f57c00;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .warning-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Success Box */
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .success-box-title {
+            font-weight: 600;
+            color: #2e7d32;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .success-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Feature Grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+        }
+
+        .feature-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--highlight);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .feature-card h5 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: var(--text-light);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Practice Section */
+        .practice-box {
+            background: var(--bg-secondary);
+            border: 2px solid var(--highlight);
+            padding: 32px;
+            margin: 32px 0;
+            border-radius: 4px;
+        }
+
+        .practice-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .practice-steps {
+            counter-reset: step-counter;
+            list-style: none;
+        }
+
+        .practice-steps li {
+            counter-increment: step-counter;
+            padding-left: 40px;
+            position: relative;
+            margin-bottom: 16px;
+            line-height: 1.7;
+        }
+
+        .practice-steps li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: var(--highlight);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* Tip Box */
+        .tip-box {
+            background: #f3e5f5;
+            border-left: 4px solid #9c27b0;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .tip-box-title {
+            font-weight: 600;
+            color: #7b1fa2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .tip-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Summary Box */
+        .summary-box {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--highlight) 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 4px;
+            margin: 40px 0;
+        }
+
+        .summary-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .summary-content {
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .summary-list {
+            list-style: none;
+            margin-top: 16px;
+        }
+
+        .summary-list li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .summary-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* Navigation Footer */
+        .lesson-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 32px;
+            border-top: 2px solid var(--border);
+        }
+
+        .nav-button {
+            padding: 16px 32px;
+            text-decoration: none;
+            border: 2px solid var(--highlight);
+            border-radius: 4px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .nav-button.prev {
+            color: var(--highlight);
+        }
+
+        .nav-button.next {
+            background: var(--highlight);
+            color: white;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(50, 130, 184, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .lesson-nav {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="index.html" class="back-link">← 返回課程總覽</a>
+                <div class="nav-title">Week 03</div>
+            </div>
+            <div class="week-nav">
+                <a href="week2.html">← 上一週</a>
+                <a href="week4.html">下一週 →</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="container">
+            <div class="week-label">WEEK 03 / 16</div>
+            <h1>樞紐分析表深度應用</h1>
+            <div class="hero-meta">
+                <div class="meta-item">
+                    <span class="meta-label">學習時數</span>
+                    <span class="meta-value">5 小時</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">難度</span>
+                    <span class="meta-value">中階</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">實作專案</span>
+                    <span class="meta-value">2 個</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div class="container">
+            <div class="content-grid">
+                <div class="main-content">
+                    <!-- Introduction -->
+                    <section class="section">
+                        <h2 class="section-title">本週學習目標</h2>
+                        <p class="section-intro">
+                            樞紐分析表（Pivot Table）是 Excel 中最強大的數據分析工具，能夠在數秒內將數萬筆原始數據轉換成清晰的統計報表。本週將帶你從基礎操作到進階技巧，學會建立多維度分析、計算欄位、時間分組等專業功能，讓你能像資深分析師一樣快速洞察數據背後的故事。
+                        </p>
+                    </section>
+
+                    <!-- Lesson 1 -->
+                    <section class="section">
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">3.1</div>
+                                <h3 class="lesson-title">樞紐分析表基礎建立</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>樞紐分析表能將大量原始數據快速彙整成有意義的摘要報表，是數據分析師的必備工具。</p>
+
+                                <h4>什麼時候使用樞紐分析表？</h4>
+                                <ul>
+                                    <li>需要快速彙總大量數據（數千到數百萬列）</li>
+                                    <li>想要從不同角度檢視同一組數據</li>
+                                    <li>需要動態調整分析維度而不修改原始數據</li>
+                                    <li>要製作互動式報表供主管探索</li>
+                                    <li>進行多維度交叉分析（如：按地區、產品、時間分析銷售）</li>
+                                </ul>
+
+                                <h4>建立第一個樞紐分析表</h4>
+                                <ol class="step-list">
+                                    <li>
+                                        <strong>準備數據</strong><br>
+                                        確保數據是「扁平化」格式：每一列代表一筆記錄，每一欄代表一個欄位，第一列是標題列，且沒有合併儲存格或空白列。
+                                    </li>
+                                    <li>
+                                        <strong>插入樞紐分析表</strong><br>
+                                        點選數據範圍內任一儲存格 → 「插入」→「樞紐分析表」→ 選擇放置位置（建議選「新工作表」）。
+                                    </li>
+                                    <li>
+                                        <strong>設計樞紐分析表</strong><br>
+                                        右側會出現「樞紐分析表欄位」面板，包含四個區域：篩選、欄、列、值。
+                                    </li>
+                                    <li>
+                                        <strong>拖曳欄位</strong><br>
+                                        將欄位名稱拖曳到對應區域：維度欄位（如地區、產品）放「列」或「欄」，數值欄位（如銷售額）放「值」。
+                                    </li>
+                                </ol>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">四大區域功能說明</div>
+                                    <p>
+                                        <strong>篩選：</strong>全局篩選條件，不影響表格結構<br>
+                                        <strong>列：</strong>縱向分類維度（通常是主要分析維度）<br>
+                                        <strong>欄：</strong>橫向分類維度（次要維度或時間）<br>
+                                        <strong>值：</strong>要彙總的數值（加總、平均、計數等）
+                                    </p>
+                                </div>
+
+                                <h4>基礎範例：銷售數據分析</h4>
+                                <p><strong>原始數據結構：</strong></p>
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>日期</th>
+                                            <th>地區</th>
+                                            <th>產品</th>
+                                            <th>業務員</th>
+                                            <th>銷售額</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>2024/1/5</td>
+                                            <td>台北</td>
+                                            <td>產品A</td>
+                                            <td>王小明</td>
+                                            <td>15000</td>
+                                        </tr>
+                                        <tr>
+                                            <td>2024/1/6</td>
+                                            <td>台中</td>
+                                            <td>產品B</td>
+                                            <td>李小華</td>
+                                            <td>23000</td>
+                                        </tr>
+                                        <tr>
+                                            <td>...</td>
+                                            <td>...</td>
+                                            <td>...</td>
+                                            <td>...</td>
+                                            <td>...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <p><strong>建立樞紐分析：</strong></p>
+                                <ul>
+                                    <li>列：地區</li>
+                                    <li>欄：產品</li>
+                                    <li>值：加總銷售額</li>
+                                </ul>
+
+                                <p>結果會自動產生一個地區 × 產品的交叉分析表，顯示各地區各產品的銷售總額。</p>
+
+                                <div class="tip-box">
+                                    <div class="tip-box-title">快速鍵</div>
+                                    <p>
+                                        選取數據後按 Alt + N + V + T 可快速插入樞紐分析表（Windows）<br>
+                                        Mac 用戶可使用 Cmd + Option + P
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">3.2</div>
+                                <h3 class="lesson-title">值的彙總方式與格式設定</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>樞紐分析表預設會「加總」數值，但實務上我們常需要其他計算方式。</p>
+
+                                <h4>常用的值彙總方式</h4>
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>彙總方式</th>
+                                            <th>適用情境</th>
+                                            <th>範例</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>加總</td>
+                                            <td>計算總量、總額</td>
+                                            <td>總銷售額、總出貨量</td>
+                                        </tr>
+                                        <tr>
+                                            <td>平均</td>
+                                            <td>計算平均值</td>
+                                            <td>平均客單價、平均分數</td>
+                                        </tr>
+                                        <tr>
+                                            <td>計數</td>
+                                            <td>統計筆數</td>
+                                            <td>訂單數、客戶數</td>
+                                        </tr>
+                                        <tr>
+                                            <td>最大值/最小值</td>
+                                            <td>找極值</td>
+                                            <td>最高單價、最低溫度</td>
+                                        </tr>
+                                        <tr>
+                                            <td>標準差/變異數</td>
+                                            <td>衡量離散程度</td>
+                                            <td>品質控制、風險評估</td>
+                                        </tr>
+                                        <tr>
+                                            <td>相異計數</td>
+                                            <td>統計不重複項目數</td>
+                                            <td>獨立訪客數、SKU 數量</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <h4>修改彙總方式</h4>
+                                <ol class="step-list">
+                                    <li>
+                                        點選「值」區域中的欄位名稱（如「加總 - 銷售額」）
+                                    </li>
+                                    <li>
+                                        選擇「值欄位設定」
+                                    </li>
+                                    <li>
+                                        在「值彙總方式」標籤中選擇需要的計算方式
+                                    </li>
+                                    <li>
+                                        可自訂名稱（如改為「平均客單價」）
+                                    </li>
+                                </ol>
+
+                                <h4>顯示值的方式（進階計算）</h4>
+                                <p>除了基本彙總，還可以顯示百分比、差異值等進階計算：</p>
+
+                                <div class="feature-grid">
+                                    <div class="feature-card">
+                                        <h5>總計百分比</h5>
+                                        <p>顯示每個值佔總計的比例，適合分析市場佔有率或貢獻度。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>列總計百分比</h5>
+                                        <p>顯示該列中各項目的佔比，適合產品組合分析。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>欄總計百分比</h5>
+                                        <p>顯示該欄中各項目的佔比，適合時間趨勢分析。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>差異</h5>
+                                        <p>與基準值的差異，適合同比、環比分析。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>差異百分比</h5>
+                                        <p>與基準值的變化率，適合成長率分析。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>累計</h5>
+                                        <p>累計加總，適合分析達成進度。</p>
+                                    </div>
+                                </div>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">實用技巧</div>
+                                    <p>同一個欄位可以拖曳多次到「值」區域，分別設定不同的計算方式。例如同時顯示「銷售額加總」和「銷售額平均」。</p>
+                                </div>
+
+                                <h4>數值格式設定</h4>
+                                <ol class="step-list">
+                                    <li>
+                                        在「值欄位設定」視窗中點選「數值格式」按鈕
+                                    </li>
+                                    <li>
+                                        設定千分位、小數位數、貨幣符號等
+                                    </li>
+                                    <li>
+                                        百分比格式建議保留 1-2 位小數
+                                    </li>
+                                </ol>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">注意</div>
+                                    <p>樞紐分析表的格式設定是獨立的，重新整理後不會消失。但如果重新建立樞紐分析表，格式需要重新設定。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">3.3</div>
+                                <h3 class="lesson-title">群組與篩選功能</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>群組功能讓你能將數據按照邏輯分類，篩選功能則讓報表更聚焦在關鍵資訊上。</p>
+
+                                <h4>日期欄位群組（最常用）</h4>
+                                <p>原始數據通常是逐日記錄，但分析時我們常需要按月、季、年彙總。</p>
+
+                                <ol class="step-list">
+                                    <li>
+                                        將日期欄位拖曳到「列」或「欄」
+                                    </li>
+                                    <li>
+                                        右鍵點選任一日期 → 選擇「群組」
+                                    </li>
+                                    <li>
+                                        在群組視窗中選擇：年、季、月、日
+                                    </li>
+                                    <li>
+                                        可同時選擇多個（如「年」+「月」會建立階層）
+                                    </li>
+                                </ol>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">日期群組範例</div>
+                                    <p>
+                                        同時勾選「年」和「月」會產生可展開的階層結構：<br>
+                                        ▼ 2024年<br>
+                                        　├ 1月<br>
+                                        　├ 2月<br>
+                                        　└ 3月<br>
+                                        點選年份左側的 + - 號可展開或收合
+                                    </p>
+                                </div>
+
+                                <h4>數值欄位群組（區間分組）</h4>
+                                <p>將連續數值分組為區間，適合年齡層、價格帶、銷售級距分析。</p>
+
+                                <ol class="step-list">
+                                    <li>
+                                        將數值欄位拖曳到「列」
+                                    </li>
+                                    <li>
+                                        右鍵點選 → 「群組」
+                                    </li>
+                                    <li>
+                                        設定起始值、結束值、間距
+                                        <div style="margin-top: 8px; font-size: 14px; color: var(--text-light);">
+                                            範例：價格 0-100000，間距 10000<br>
+                                            結果：0-10000、10000-20000、20000-30000...
+                                        </div>
+                                    </li>
+                                </ol>
+
+                                <h4>手動群組（自訂分類）</h4>
+                                <p>將多個項目合併為一個群組，適合自訂分類。</p>
+
+                                <ol class="step-list">
+                                    <li>
+                                        按住 Ctrl 選取要群組的項目（如「台北」「新北」「桃園」）
+                                    </li>
+                                    <li>
+                                        右鍵 → 「群組選取範圍」
+                                    </li>
+                                    <li>
+                                        會產生「群組1」，可重新命名為「北部」
+                                    </li>
+                                    <li>
+                                        重複步驟建立其他群組（中部、南部等）
+                                    </li>
+                                </ol>
+
+                                <h4>篩選功能詳解</h4>
+
+                                <p><strong>1. 標籤篩選（維度篩選）</strong></p>
+                                <ul>
+                                    <li>點選列或欄標題旁的下拉箭頭</li>
+                                    <li>勾選或取消勾選要顯示的項目</li>
+                                    <li>可使用搜尋功能快速找到項目</li>
+                                    <li>支援「前 N 項」、「包含特定文字」等條件</li>
+                                </ul>
+
+                                <p><strong>2. 值篩選（數值條件篩選）</strong></p>
+                                <ul>
+                                    <li>根據彙總後的數值進行篩選</li>
+                                    <li>例如：只顯示銷售額 > 100000 的地區</li>
+                                    <li>可設定前 10 名、後 10 名</li>
+                                    <li>可設定百分比條件（前 20%）</li>
+                                </ul>
+
+                                <p><strong>3. 報表篩選（全局篩選）</strong></p>
+                                <ul>
+                                    <li>將欄位拖曳到「篩選」區域</li>
+                                    <li>在樞紐分析表上方出現下拉選單</li>
+                                    <li>選擇後會篩選整個報表</li>
+                                    <li>適合製作互動式報表（如：選擇年份查看該年數據）</li>
+                                </ul>
+
+                                <div class="tip-box">
+                                    <div class="tip-box-title">交叉篩選</div>
+                                    <p>插入「交叉分析篩選器」可建立更直觀的篩選按鈕：<br>
+                                    「樞紐分析表分析」→「插入交叉分析篩選器」→ 選擇欄位<br>
+                                    會產生可點選的視覺化篩選按鈕，適合給主管使用。</p>
+                                </div>
+
+                                <h4>時間表功能（日期篩選增強）</h4>
+                                <p>針對日期欄位提供更友善的篩選介面：</p>
+                                <ol class="step-list">
+                                    <li>
+                                        點選樞紐分析表
+                                    </li>
+                                    <li>
+                                        「樞紐分析表分析」→「插入時間表」
+                                    </li>
+                                    <li>
+                                        選擇日期欄位
+                                    </li>
+                                    <li>
+                                        可用時間軸拖曳選擇日期範圍，並切換年/季/月/日視圖
+                                    </li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">3.4</div>
+                                <h3 class="lesson-title">計算欄位與計算項目</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>當原始數據中沒有你需要的指標時，可以在樞紐分析表中動態建立計算欄位。</p>
+
+                                <h4>計算欄位 vs 計算項目</h4>
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>特性</th>
+                                            <th>計算欄位</th>
+                                            <th>計算項目</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>用途</td>
+                                            <td>建立新的數值指標</td>
+                                            <td>建立新的分類項目</td>
+                                        </tr>
+                                        <tr>
+                                            <td>範例</td>
+                                            <td>利潤 = 營收 - 成本</td>
+                                            <td>區域群組（北部 = 台北+新北）</td>
+                                        </tr>
+                                        <tr>
+                                            <td>位置</td>
+                                            <td>出現在「值」區域</td>
+                                            <td>出現在「列」或「欄」</td>
+                                        </tr>
+                                        <tr>
+                                            <td>運算</td>
+                                            <td>基於其他數值欄位</td>
+                                            <td>基於現有項目</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <h4>建立計算欄位</h4>
+                                <ol class="step-list">
+                                    <li>
+                                        點選樞紐分析表任一位置
+                                    </li>
+                                    <li>
+                                        「樞紐分析表分析」→「欄位、項目與集」→「計算欄位」
+                                    </li>
+                                    <li>
+                                        輸入名稱（如「利潤率」）
+                                    </li>
+                                    <li>
+                                        輸入公式（如：= 利潤 / 營收）<br>
+                                        <span style="font-size: 14px; color: var(--text-light);">
+                                        註：直接點選下方欄位清單即可插入欄位名稱
+                                        </span>
+                                    </li>
+                                    <li>
+                                        確定後，新欄位會自動加入「值」區域
+                                    </li>
+                                </ol>
+
+                                <h4>常用計算欄位範例</h4>
+
+                                <p><strong>1. 利潤率計算</strong></p>
+                                <div style="background: var(--code-bg); padding: 16px; border-radius: 4px; margin: 16px 0;">
+                                    名稱：利潤率<br>
+                                    公式：= (營收 - 成本) / 營收
+                                </div>
+
+                                <p><strong>2. 平均單價</strong></p>
+                                <div style="background: var(--code-bg); padding: 16px; border-radius: 4px; margin: 16px 0;">
+                                    名稱：平均單價<br>
+                                    公式：= 銷售額 / 銷售數量
+                                </div>
+
+                                <p><strong>3. 同比成長率（需配合「顯示值方式」）</strong></p>
+                                <div style="background: var(--code-bg); padding: 16px; border-radius: 4px; margin: 16px 0;">
+                                    名稱：成長金額<br>
+                                    公式：= 本年營收 - 去年營收
+                                </div>
+
+                                <p><strong>4. 加權平均</strong></p>
+                                <div style="background: var(--code-bg); padding: 16px; border-radius: 4px; margin: 16px 0;">
+                                    名稱：加權平均價<br>
+                                    公式：= 總金額 / 總數量
+                                </div>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">計算欄位限制</div>
+                                    <p>
+                                        • 無法使用 Excel 函數（如 IF、VLOOKUP）<br>
+                                        • 只能使用基本運算符（+、-、*、/）<br>
+                                        • 計算是基於彙總後的值，而非原始數據
+                                    </p>
+                                </div>
+
+                                <h4>建立計算項目</h4>
+                                <p>計算項目較少使用，但在特定情境很有用：</p>
+
+                                <ol class="step-list">
+                                    <li>
+                                        選取要新增計算項目的欄位中的任一項目
+                                    </li>
+                                    <li>
+                                        「樞紐分析表分析」→「欄位、項目與集」→「計算項目」
+                                    </li>
+                                    <li>
+                                        輸入名稱和公式（如：北部 = 台北 + 新北 + 桃園）
+                                    </li>
+                                </ol>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">計算項目 vs 手動群組</div>
+                                    <p>計算項目會與原始項目並存（台北、新北、桃園、北部都會顯示），可能造成重複計算。建議優先使用「手動群組」功能，除非你需要同時保留明細和彙總。</p>
+                                </div>
+
+                                <h4>修改與刪除計算欄位</h4>
+                                <ul>
+                                    <li>重新進入「計算欄位」視窗</li>
+                                    <li>從下拉選單選擇要修改的欄位</li>
+                                    <li>修改公式後點「修改」</li>
+                                    <li>或點「刪除」移除該計算欄位</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">3.5</div>
+                                <h3 class="lesson-title">樞紐圖與視覺化呈現</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>樞紐圖（Pivot Chart）是基於樞紐分析表的動態圖表，能隨著樞紐分析表的調整自動更新。</p>
+
+                                <h4>建立樞紐圖</h4>
+                                <ol class="step-list">
+                                    <li>
+                                        點選樞紐分析表內任一位置
+                                    </li>
+                                    <li>
+                                        「樞紐分析表分析」→「樞紐圖」
+                                    </li>
+                                    <li>
+                                        選擇圖表類型（長條圖、折線圖、圓形圖等）
+                                    </li>
+                                    <li>
+                                        樞紐圖會自動讀取樞紐分析表的結構
+                                    </li>
+                                </ol>
+
+                                <h4>樞紐圖 vs 一般圖表</h4>
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>特性</th>
+                                            <th>樞紐圖</th>
+                                            <th>一般圖表</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>資料來源</td>
+                                            <td>樞紐分析表</td>
+                                            <td>工作表範圍</td>
+                                        </tr>
+                                        <tr>
+                                            <td>互動性</td>
+                                            <td>可直接篩選、鑽取</td>
+                                            <td>需手動調整範圍</td>
+                                        </tr>
+                                        <tr>
+                                            <td>更新方式</td>
+                                            <td>隨樞紐分析表自動更新</td>
+                                            <td>需重新設定範圍</td>
+                                        </tr>
+                                        <tr>
+                                            <td>靈活度</td>
+                                            <td>拖曳欄位即可改變圖表</td>
+                                            <td>需重新建立</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <h4>選擇適合的圖表類型</h4>
+
+                                <div class="feature-grid">
+                                    <div class="feature-card">
+                                        <h5>直條圖</h5>
+                                        <p>比較類別數據，適合地區、產品銷售對比。最多使用的圖表類型。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>折線圖</h5>
+                                        <p>顯示時間趨勢，適合月度、季度業績走勢分析。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>圓形圖</h5>
+                                        <p>顯示佔比結構，適合市場份額、費用結構。項目不宜超過 7 個。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>堆疊長條圖</h5>
+                                        <p>同時顯示總量和構成，適合產品組合分析。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>組合圖</h5>
+                                        <p>結合不同圖表類型，適合同時顯示營收（長條）和利潤率（折線）。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>散佈圖</h5>
+                                        <p>顯示兩個變數的關係，適合價格與銷量的相關性分析。</p>
+                                    </div>
+                                </div>
+
+                                <h4>樞紐圖的互動功能</h4>
+                                <ul>
+                                    <li><strong>篩選按鈕：</strong>圖表上會顯示篩選按鈕，可直接點選篩選</li>
+                                    <li><strong>鑽取功能：</strong>雙擊圖表元素可展開或收合群組</li>
+                                    <li><strong>同步更新：</strong>調整樞紐分析表結構，圖表自動跟著改變</li>
+                                    <li><strong>多圖表：</strong>可以為同一個樞紐分析表建立多個不同視角的圖表</li>
+                                </ul>
+
+                                <h4>圖表美化技巧</h4>
+                                <ol class="step-list">
+                                    <li>
+                                        <strong>移除不必要的元素</strong><br>
+                                        刪除圖例（如果只有一個數據系列）、格線（如果會干擾閱讀）、不必要的按鈕
+                                    </li>
+                                    <li>
+                                        <strong>調整配色</strong><br>
+                                        使用公司 VI 色或專業配色方案，避免預設的鮮豔配色
+                                    </li>
+                                    <li>
+                                        <strong>加入數據標籤</strong><br>
+                                        適度顯示數值，讓讀者不需猜測具體數字
+                                    </li>
+                                    <li>
+                                        <strong>清晰的標題</strong><br>
+                                        使用描述性標題，如「2024年各地區銷售額」而非「銷售額」
+                                    </li>
+                                    <li>
+                                        <strong>調整座標軸</strong><br>
+                                        設定適當的最小值、最大值，避免誤導性的視覺效果
+                                    </li>
+                                </ol>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">專業建議</div>
+                                    <p>製作給主管看的報表時，建議將樞紐分析表和樞紐圖放在不同工作表。圖表頁面只保留視覺化結果和關鍵洞察，讓報告更專業易讀。</p>
+                                </div>
+
+                                <div class="tip-box">
+                                    <div class="tip-box-title">快速複製格式</div>
+                                    <p>建立第一個圖表並設定好格式後，可以複製該圖表，然後修改其資料來源到其他樞紐分析表，這樣可以快速建立格式一致的多個圖表。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Practice -->
+                    <section class="section">
+                        <h2 class="section-title">實作練習</h2>
+                        
+                        <div class="practice-box">
+                            <h3 class="practice-title">專案一：銷售儀表板製作</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                使用樞紐分析表建立一個完整的銷售分析儀表板，包含多個視角的數據分析。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>下載練習檔案「week3_sales_data.xlsx」（包含一年份的銷售明細）</li>
+                                <li>建立樞紐分析表 1：各地區各產品的銷售金額（列：地區，欄：產品）</li>
+                                <li>建立樞紐分析表 2：月度銷售趨勢（將日期欄位群組為月份）</li>
+                                <li>建立樞紐分析表 3：業務員績效排名（加入排名計算）</li>
+                                <li>在表 1 中加入「利潤率」計算欄位（假設成本為銷售額的 60%）</li>
+                                <li>在表 2 中加入「同比成長率」（使用顯示值方式）</li>
+                                <li>為每個樞紐分析表建立對應的樞紐圖</li>
+                                <li>插入交叉分析篩選器，可按地區或產品類別篩選</li>
+                                <li>將所有圖表整理到一個「儀表板」工作表中</li>
+                            </ol>
+
+                            <div class="info-box" style="margin-top: 24px;">
+                                <div class="info-box-title">完成標準</div>
+                                <p>
+                                    ✓ 至少 3 個不同角度的樞紐分析表<br>
+                                    ✓ 包含計算欄位和進階計算<br>
+                                    ✓ 至少 3 個樞紐圖<br>
+                                    ✓ 具備互動篩選功能<br>
+                                    ✓ 圖表格式專業、易讀
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="practice-box">
+                            <h3 class="practice-title">專案二：客戶分析報表</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                運用樞紐分析表進行客戶分群與 RFM 分析。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>建立客戶消費金額分佈分析（使用數值群組功能）</li>
+                                <li>分析各客戶等級（VIP、一般、新客）的消費特徵</li>
+                                <li>建立產品類別在不同客戶群的受歡迎程度</li>
+                                <li>使用計算欄位算出「平均客單價」、「複購率」</li>
+                                <li>建立時間序列分析：新客、回購客、流失客的月度變化</li>
+                                <li>製作客戶貢獻度分析（前 20% 客戶貢獻多少營收）</li>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <!-- Summary -->
+                    <div class="summary-box">
+                        <h3 class="summary-title">本週學習總結</h3>
+                        <div class="summary-content">
+                            <p>完成本週課程後，你已經掌握樞紐分析表的核心技能：</p>
+                            <ul class="summary-list">
+                                <li>樞紐分析表的建立與基本操作</li>
+                                <li>多種值彙總方式與進階顯示計算</li>
+                                <li>群組功能（日期、數值、手動分類）</li>
+                                <li>篩選與交叉分析篩選器的應用</li>
+                                <li>計算欄位的建立與常用公式</li>
+                                <li>樞紐圖的製作與視覺化呈現</li>
+                            </ul>
+                            <p style="margin-top: 16px;">
+                                樞紐分析表是 Excel 數據分析的核心工具，熟練掌握後能將數小時的手工彙總工作縮短到幾分鐘。下週我們將學習 Power Query，它能自動化處理數據清理和整合工作，與樞紐分析表配合使用將讓你的分析流程更加高效。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="lesson-nav">
+                        <a href="week2.html" class="nav-button prev">← 上一週：進階函數</a>
+                        <a href="week4.html" class="nav-button next">下一週：Power Query →</a>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習目標</h4>
+                        <ul class="objective-list">
+                            <li>建立多維度樞紐分析表</li>
+                            <li>運用群組與篩選功能</li>
+                            <li>建立計算欄位</li>
+                            <li>製作互動式樞紐圖</li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習資源</h4>
+                        <ul class="resource-list">
+                            <li><a href="#">下載練習檔案</a></li>
+                            <li><a href="#">樞紐分析表快速鍵</a></li>
+                            <li><a href="#">常用計算欄位公式庫</a></li>
+                            <li><a href="#">圖表設計指南</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">核心技能</h4>
+                        <ul class="objective-list">
+                            <li>四大區域運用</li>
+                            <li>日期與數值群組</li>
+                            <li>計算欄位公式</li>
+                            <li>交叉分析篩選器</li>
+                            <li>樞紐圖製作</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

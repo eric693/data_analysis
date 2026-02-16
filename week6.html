@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 06 - NumPy 陣列運算 | 數據分析課程</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f4c75;
+            --highlight: #3282b8;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --border: #e1e8ed;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --code-bg: #f5f7fa;
+            --python-blue: #3776ab;
+            --python-yellow: #ffd343;
+            --numpy-blue: #4dabcf;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--highlight);
+        }
+
+        .nav-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .week-nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .week-nav a {
+            padding: 8px 16px;
+            text-decoration: none;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .week-nav a:hover {
+            border-color: var(--highlight);
+            color: var(--highlight);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--numpy-blue) 0%, #3d8fb3 100%);
+            color: white;
+            padding: 60px 0;
+        }
+
+        .week-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 32px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .meta-value {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        main {
+            padding: 60px 0;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 48px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .sidebar-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .objective-list {
+            list-style: none;
+        }
+
+        .objective-list li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .objective-list li::before {
+            content: '—';
+            position: absolute;
+            left: 0;
+            color: var(--numpy-blue);
+        }
+
+        .resource-list {
+            list-style: none;
+        }
+
+        .resource-list li {
+            margin-bottom: 12px;
+        }
+
+        .resource-list a {
+            display: block;
+            padding: 12px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .resource-list a:hover {
+            border-color: var(--numpy-blue);
+            background: var(--bg-secondary);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            min-width: 0;
+        }
+
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-intro {
+            font-size: 17px;
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 32px;
+        }
+
+        /* Lesson Sections */
+        .lesson-block {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 32px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .lesson-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .lesson-number {
+            background: var(--numpy-blue);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .lesson-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .lesson-content {
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        .lesson-content p {
+            margin-bottom: 16px;
+        }
+
+        .lesson-content h4 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 24px 0 12px 0;
+        }
+
+        .lesson-content ul, .lesson-content ol {
+            margin-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        .lesson-content li {
+            margin-bottom: 8px;
+            line-height: 1.7;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            border: 1px solid #444;
+            border-left: 4px solid var(--numpy-blue);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .code-block .comment {
+            color: #75715e;
+        }
+
+        .code-block .keyword {
+            color: #66d9ef;
+        }
+
+        .code-block .string {
+            color: #e6db74;
+        }
+
+        .code-block .number {
+            color: #ae81ff;
+        }
+
+        .code-block .function {
+            color: #a6e22e;
+        }
+
+        .code-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: 1px solid #444;
+            border-left: 4px solid var(--success);
+            padding: 16px 20px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box-title {
+            font-weight: 600;
+            color: #f57c00;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .warning-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Success Box */
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .success-box-title {
+            font-weight: 600;
+            color: #2e7d32;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .success-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Tip Box */
+        .tip-box {
+            background: #f3e5f5;
+            border-left: 4px solid #9c27b0;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .tip-box-title {
+            font-weight: 600;
+            color: #7b1fa2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .tip-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Comparison Grid */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin: 24px 0;
+        }
+
+        .comparison-card {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            padding: 24px;
+        }
+
+        .comparison-card.highlight {
+            border-color: var(--numpy-blue);
+            background: #e8f4f8;
+        }
+
+        .comparison-card h5 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .comparison-card ul {
+            list-style: none;
+            margin: 0;
+        }
+
+        .comparison-card li {
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 14px;
+        }
+
+        .comparison-card li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--numpy-blue);
+            font-weight: bold;
+        }
+
+        /* Feature Grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+        }
+
+        .feature-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--numpy-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .feature-card h5 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: var(--text-light);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Practice Section */
+        .practice-box {
+            background: var(--bg-secondary);
+            border: 2px solid var(--numpy-blue);
+            padding: 32px;
+            margin: 32px 0;
+            border-radius: 4px;
+        }
+
+        .practice-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .practice-steps {
+            counter-reset: step-counter;
+            list-style: none;
+        }
+
+        .practice-steps li {
+            counter-increment: step-counter;
+            padding-left: 40px;
+            position: relative;
+            margin-bottom: 16px;
+            line-height: 1.7;
+        }
+
+        .practice-steps li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: var(--numpy-blue);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .data-table code {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        /* Summary Box */
+        .summary-box {
+            background: linear-gradient(135deg, var(--numpy-blue) 0%, #3d8fb3 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 4px;
+            margin: 40px 0;
+        }
+
+        .summary-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .summary-content {
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .summary-list {
+            list-style: none;
+            margin-top: 16px;
+        }
+
+        .summary-list li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .summary-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* Navigation Footer */
+        .lesson-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 32px;
+            border-top: 2px solid var(--border);
+        }
+
+        .nav-button {
+            padding: 16px 32px;
+            text-decoration: none;
+            border: 2px solid var(--numpy-blue);
+            border-radius: 4px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .nav-button.prev {
+            color: var(--numpy-blue);
+        }
+
+        .nav-button.next {
+            background: var(--numpy-blue);
+            color: white;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(77, 171, 207, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .lesson-nav {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="index.html" class="back-link">← 返回課程總覽</a>
+                <div class="nav-title">Week 06</div>
+            </div>
+            <div class="week-nav">
+                <a href="week5.html">← 上一週</a>
+                <a href="week7.html">下一週 →</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="container">
+            <div class="week-label">WEEK 06 / 16 — NUMPY</div>
+            <h1>NumPy 陣列運算</h1>
+            <div class="hero-meta">
+                <div class="meta-item">
+                    <span class="meta-label">學習時數</span>
+                    <span class="meta-value">5 小時</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">難度</span>
+                    <span class="meta-value">中階</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">實作專案</span>
+                    <span class="meta-value">2 個</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div class="container">
+            <div class="content-grid">
+                <div class="main-content">
+                    <!-- Introduction -->
+                    <section class="section">
+                        <h2 class="section-title">本週學習目標</h2>
+                        <p class="section-intro">
+                            NumPy（Numerical Python）是 Python 科學計算的基石，幾乎所有數據分析和機器學習套件都建立在它之上。NumPy 提供高效能的多維陣列物件和豐富的數學函數，讓你能夠快速處理大量數據。相比 Python 原生的 list，NumPy 陣列的運算速度可以快上 10-100 倍！本週將帶你掌握 NumPy 的核心功能，為後續學習 Pandas 打下紮實基礎。
+                        </p>
+                    </section>
+
+                    <!-- Lesson 1 -->
+                    <section class="section">
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">6.1</div>
+                                <h3 class="lesson-title">NumPy 簡介與安裝</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>什麼是 NumPy？</h4>
+                                <p>NumPy 是 Python 的一個擴充套件，提供：</p>
+                                <ul>
+                                    <li><strong>ndarray：</strong>高效能的 N 維陣列物件</li>
+                                    <li><strong>向量化運算：</strong>無需迴圈即可對整個陣列進行運算</li>
+                                    <li><strong>數學函數：</strong>線性代數、統計、隨機數生成等</li>
+                                    <li><strong>記憶體效率：</strong>比 Python list 更省記憶體</li>
+                                </ul>
+
+                                <div class="comparison-grid">
+                                    <div class="comparison-card">
+                                        <h5>Python List</h5>
+                                        <ul>
+                                            <li>可以包含不同型態的元素</li>
+                                            <li>運算需要用迴圈</li>
+                                            <li>記憶體使用較多</li>
+                                            <li>運算速度較慢</li>
+                                            <li>功能有限</li>
+                                        </ul>
+                                    </div>
+                                    <div class="comparison-card highlight">
+                                        <h5>NumPy Array</h5>
+                                        <ul>
+                                            <li>元素型態統一（提升效能）</li>
+                                            <li>支援向量化運算</li>
+                                            <li>記憶體使用優化</li>
+                                            <li>運算速度快 10-100 倍</li>
+                                            <li>豐富的數學函數</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <h4>安裝 NumPy</h4>
+                                <p>如果你安裝了 Anaconda，NumPy 已經內建。可以在 Jupyter Notebook 中驗證：</p>
+
+                                <div class="code-block"><span class="keyword">import</span> numpy <span class="keyword">as</span> np
+<span class="function">print</span>(np.__version__)</div>
+
+                                <div class="code-output">1.24.3</div>
+
+                                <p>如果沒有安裝，可以使用 pip 安裝：</p>
+                                <div class="code-block"><span class="comment"># 在 Anaconda Prompt 或 Terminal 執行</span>
+pip install numpy</div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">慣用別名</div>
+                                    <p>在 Python 社群中，幾乎所有人都使用 <code>import numpy as np</code>，這是約定俗成的慣例。使用 <code>np</code> 作為別名可以讓程式碼更簡潔。</p>
+                                </div>
+
+                                <h4>為什麼需要 NumPy？</h4>
+
+                                <p><strong>範例：計算 100 萬個數字的平方</strong></p>
+
+                                <div class="code-block"><span class="keyword">import</span> numpy <span class="keyword">as</span> np
+<span class="keyword">import</span> time
+
+<span class="comment"># Python List 方式</span>
+python_list = <span class="function">list</span>(<span class="function">range</span>(<span class="number">1000000</span>))
+start = time.<span class="function">time</span>()
+result_list = [x ** <span class="number">2</span> <span class="keyword">for</span> x <span class="keyword">in</span> python_list]
+list_time = time.<span class="function">time</span>() - start
+
+<span class="comment"># NumPy 方式</span>
+numpy_array = np.<span class="function">arange</span>(<span class="number">1000000</span>)
+start = time.<span class="function">time</span>()
+result_array = numpy_array ** <span class="number">2</span>
+numpy_time = time.<span class="function">time</span>() - start
+
+<span class="function">print</span>(<span class="string">f"Python List: {list_time:.4f} 秒"</span>)
+<span class="function">print</span>(<span class="string">f"NumPy Array: {numpy_time:.4f} 秒"</span>)
+<span class="function">print</span>(<span class="string">f"NumPy 快了 {list_time/numpy_time:.1f} 倍"</span>)</div>
+
+                                <div class="code-output">Python List: 0.1523 秒
+NumPy Array: 0.0015 秒
+NumPy 快了 101.5 倍</div>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">效能優勢</div>
+                                    <p>NumPy 的速度優勢來自於底層使用 C 語言實作，以及向量化運算避免了 Python 層級的迴圈。當數據量越大，優勢越明顯。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">6.2</div>
+                                <h3 class="lesson-title">建立 NumPy 陣列</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>從 Python List 建立</h4>
+
+                                <div class="code-block"><span class="keyword">import</span> numpy <span class="keyword">as</span> np
+
+<span class="comment"># 一維陣列</span>
+arr1d = np.<span class="function">array</span>([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>])
+<span class="function">print</span>(arr1d)
+<span class="function">print</span>(<span class="function">type</span>(arr1d))
+
+<span class="comment"># 二維陣列（矩陣）</span>
+arr2d = np.<span class="function">array</span>([[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>],
+                  [<span class="number">4</span>, <span class="number">5</span>, <span class="number">6</span>]])
+<span class="function">print</span>(arr2d)
+
+<span class="comment"># 三維陣列</span>
+arr3d = np.<span class="function">array</span>([[[<span class="number">1</span>, <span class="number">2</span>], [<span class="number">3</span>, <span class="number">4</span>]],
+                  [[<span class="number">5</span>, <span class="number">6</span>], [<span class="number">7</span>, <span class="number">8</span>]]])
+<span class="function">print</span>(arr3d)</div>
+
+                                <div class="code-output">[1 2 3 4 5]
+&lt;class 'numpy.ndarray'&gt;
+
+[[1 2 3]
+ [4 5 6]]
+
+[[[1 2]
+  [3 4]]
+
+ [[5 6]
+  [7 8]]]</div>
+
+                                <h4>使用內建函數建立陣列</h4>
+
+                                <p><strong>zeros() - 建立全為 0 的陣列</strong></p>
+                                <div class="code-block"><span class="comment"># 一維陣列，5 個元素</span>
+zeros_1d = np.<span class="function">zeros</span>(<span class="number">5</span>)
+<span class="function">print</span>(zeros_1d)
+
+<span class="comment"># 二維陣列，3 列 4 欄</span>
+zeros_2d = np.<span class="function">zeros</span>((<span class="number">3</span>, <span class="number">4</span>))
+<span class="function">print</span>(zeros_2d)</div>
+
+                                <div class="code-output">[0. 0. 0. 0. 0.]
+
+[[0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]]</div>
+
+                                <p><strong>ones() - 建立全為 1 的陣列</strong></p>
+                                <div class="code-block">ones_2d = np.<span class="function">ones</span>((<span class="number">2</span>, <span class="number">3</span>))
+<span class="function">print</span>(ones_2d)</div>
+
+                                <p><strong>full() - 建立指定值的陣列</strong></p>
+                                <div class="code-block"><span class="comment"># 建立 3x3 的陣列，填入 7</span>
+full_arr = np.<span class="function">full</span>((<span class="number">3</span>, <span class="number">3</span>), <span class="number">7</span>)
+<span class="function">print</span>(full_arr)</div>
+
+                                <div class="code-output">[[7 7 7]
+ [7 7 7]
+ [7 7 7]]</div>
+
+                                <p><strong>arange() - 建立等差數列</strong></p>
+                                <div class="code-block"><span class="comment"># 從 0 到 9</span>
+arr1 = np.<span class="function">arange</span>(<span class="number">10</span>)
+<span class="function">print</span>(arr1)
+
+<span class="comment"># 從 5 到 14</span>
+arr2 = np.<span class="function">arange</span>(<span class="number">5</span>, <span class="number">15</span>)
+<span class="function">print</span>(arr2)
+
+<span class="comment"># 從 0 到 20，間隔 2</span>
+arr3 = np.<span class="function">arange</span>(<span class="number">0</span>, <span class="number">21</span>, <span class="number">2</span>)
+<span class="function">print</span>(arr3)</div>
+
+                                <div class="code-output">[0 1 2 3 4 5 6 7 8 9]
+[ 5  6  7  8  9 10 11 12 13 14]
+[ 0  2  4  6  8 10 12 14 16 18 20]</div>
+
+                                <p><strong>linspace() - 建立等間隔數列</strong></p>
+                                <div class="code-block"><span class="comment"># 從 0 到 10，均勻分成 5 個數</span>
+arr = np.<span class="function">linspace</span>(<span class="number">0</span>, <span class="number">10</span>, <span class="number">5</span>)
+<span class="function">print</span>(arr)</div>
+
+                                <div class="code-output">[ 0.   2.5  5.   7.5 10. ]</div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">arange vs linspace</div>
+                                    <p>
+                                        • <strong>arange(start, stop, step):</strong> 指定間隔大小，不包含 stop<br>
+                                        • <strong>linspace(start, stop, num):</strong> 指定元素數量，包含 stop
+                                    </p>
+                                </div>
+
+                                <p><strong>eye() / identity() - 建立單位矩陣</strong></p>
+                                <div class="code-block"><span class="comment"># 3x3 單位矩陣（對角線為 1）</span>
+identity_matrix = np.<span class="function">eye</span>(<span class="number">3</span>)
+<span class="function">print</span>(identity_matrix)</div>
+
+                                <div class="code-output">[[1. 0. 0.]
+ [0. 1. 0.]
+ [0. 0. 1.]]</div>
+
+                                <p><strong>隨機陣列</strong></p>
+                                <div class="code-block"><span class="comment"># 隨機浮點數 (0~1 之間)</span>
+random_arr = np.random.<span class="function">random</span>((<span class="number">2</span>, <span class="number">3</span>))
+<span class="function">print</span>(random_arr)
+
+<span class="comment"># 隨機整數 (1~10 之間)</span>
+random_int = np.random.<span class="function">randint</span>(<span class="number">1</span>, <span class="number">11</span>, size=(<span class="number">3</span>, <span class="number">3</span>))
+<span class="function">print</span>(random_int)
+
+<span class="comment"># 常態分佈隨機數（平均值 0，標準差 1）</span>
+normal_arr = np.random.<span class="function">randn</span>(<span class="number">5</span>)
+<span class="function">print</span>(normal_arr)</div>
+
+                                <div class="tip-box">
+                                    <div class="tip-box-title">設定隨機種子</div>
+                                    <p>使用 <code>np.random.seed(42)</code> 可以讓隨機結果可重現，這在測試和教學時很有用。</p>
+                                </div>
+
+                                <h4>指定資料型態</h4>
+                                <div class="code-block"><span class="comment"># 整數陣列</span>
+arr_int = np.<span class="function">array</span>([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>], dtype=<span class="function">int</span>)
+
+<span class="comment"># 浮點數陣列</span>
+arr_float = np.<span class="function">array</span>([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>], dtype=<span class="function">float</span>)
+
+<span class="comment"># 布林陣列</span>
+arr_bool = np.<span class="function">array</span>([<span class="number">1</span>, <span class="number">0</span>, <span class="number">1</span>], dtype=<span class="function">bool</span>)
+
+<span class="function">print</span>(arr_int.dtype)    <span class="comment"># int64</span>
+<span class="function">print</span>(arr_float.dtype)  <span class="comment"># float64</span>
+<span class="function">print</span>(arr_bool.dtype)   <span class="comment"># bool</span></div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">6.3</div>
+                                <h3 class="lesson-title">陣列屬性與操作</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>陣列的基本屬性</h4>
+
+                                <div class="code-block">arr = np.<span class="function">array</span>([[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>],
+                  [<span class="number">5</span>, <span class="number">6</span>, <span class="number">7</span>, <span class="number">8</span>],
+                  [<span class="number">9</span>, <span class="number">10</span>, <span class="number">11</span>, <span class="number">12</span>]])
+
+<span class="function">print</span>(<span class="string">"維度（ndim）:"</span>, arr.ndim)        <span class="comment"># 2（二維）</span>
+<span class="function">print</span>(<span class="string">"形狀（shape）:"</span>, arr.shape)      <span class="comment"># (3, 4) 三列四欄</span>
+<span class="function">print</span>(<span class="string">"大小（size）:"</span>, arr.size)        <span class="comment"># 12（總元素數）</span>
+<span class="function">print</span>(<span class="string">"型態（dtype）:"</span>, arr.dtype)      <span class="comment"># int64</span>
+<span class="function">print</span>(<span class="string">"每個元素位元組:"</span>, arr.itemsize)  <span class="comment"># 8 bytes</span></div>
+
+                                <div class="code-output">維度（ndim）: 2
+形狀（shape）: (3, 4)
+大小（size）: 12
+型態（dtype）: int64
+每個元素位元組: 8</div>
+
+                                <h4>索引與切片（Indexing & Slicing）</h4>
+
+                                <p><strong>一維陣列索引</strong></p>
+                                <div class="code-block">arr = np.<span class="function">array</span>([<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>, <span class="number">40</span>, <span class="number">50</span>])
+
+<span class="function">print</span>(arr[<span class="number">0</span>])       <span class="comment"># 10 (第一個元素)</span>
+<span class="function">print</span>(arr[<span class="number">-1</span>])      <span class="comment"># 50 (最後一個元素)</span>
+<span class="function">print</span>(arr[<span class="number">1</span>:<span class="number">4</span>])    <span class="comment"># [20 30 40] (索引 1 到 3)</span>
+<span class="function">print</span>(arr[:<span class="number">3</span>])      <span class="comment"># [10 20 30] (前三個)</span>
+<span class="function">print</span>(arr[<span class="number">2</span>:])      <span class="comment"># [30 40 50] (從索引 2 開始)</span>
+<span class="function">print</span>(arr[::<span class="number">2</span>])     <span class="comment"># [10 30 50] (每隔一個取一個)</span></div>
+
+                                <p><strong>二維陣列索引</strong></p>
+                                <div class="code-block">arr = np.<span class="function">array</span>([[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>],
+                  [<span class="number">4</span>, <span class="number">5</span>, <span class="number">6</span>],
+                  [<span class="number">7</span>, <span class="number">8</span>, <span class="number">9</span>]])
+
+<span class="function">print</span>(arr[<span class="number">0</span>, <span class="number">0</span>])       <span class="comment"># 1 (第 0 列第 0 欄)</span>
+<span class="function">print</span>(arr[<span class="number">1</span>, <span class="number">2</span>])       <span class="comment"># 6 (第 1 列第 2 欄)</span>
+<span class="function">print</span>(arr[<span class="number">0</span>])          <span class="comment"># [1 2 3] (第 0 列)</span>
+<span class="function">print</span>(arr[:, <span class="number">0</span>])       <span class="comment"># [1 4 7] (第 0 欄)</span>
+<span class="function">print</span>(arr[<span class="number">0</span>:<span class="number">2</span>, <span class="number">1</span>:<span class="number">3</span>])  <span class="comment"># [[2 3] [5 6]] (子矩陣)</span></div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">索引規則</div>
+                                    <p>
+                                        • 索引從 0 開始<br>
+                                        • 負數索引從後面算（-1 是最後一個）<br>
+                                        • 切片格式：[start:stop:step]，不包含 stop<br>
+                                        • 多維陣列用逗號分隔各維度
+                                    </p>
+                                </div>
+
+                                <h4>布林索引（Boolean Indexing）</h4>
+                                <p>這是 NumPy 最強大的功能之一，用於條件篩選。</p>
+
+                                <div class="code-block">arr = np.<span class="function">array</span>([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>, <span class="number">6</span>])
+
+<span class="comment"># 建立布林遮罩</span>
+mask = arr > <span class="number">3</span>
+<span class="function">print</span>(mask)  <span class="comment"># [False False False  True  True  True]</span>
+
+<span class="comment"># 使用遮罩篩選</span>
+result = arr[mask]
+<span class="function">print</span>(result)  <span class="comment"># [4 5 6]</span>
+
+<span class="comment"># 簡化寫法</span>
+<span class="function">print</span>(arr[arr > <span class="number">3</span>])  <span class="comment"># [4 5 6]</span>
+
+<span class="comment"># 多重條件</span>
+<span class="function">print</span>(arr[(arr > <span class="number">2</span>) & (arr < <span class="number">6</span>)])  <span class="comment"># [3 4 5]</span></div>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">邏輯運算符</div>
+                                    <p>在 NumPy 中使用 <code>&</code>（且）、<code>|</code>（或）、<code>~</code>（非），而不是 Python 的 <code>and</code>、<code>or</code>、<code>not</code>。且條件要用括號包起來。</p>
+                                </div>
+
+                                <h4>改變陣列形狀</h4>
+
+                                <div class="code-block">arr = np.<span class="function">arange</span>(<span class="number">12</span>)  <span class="comment"># [0 1 2 3 4 5 6 7 8 9 10 11]</span>
+
+<span class="comment"># reshape - 改變形狀（不改變原陣列）</span>
+reshaped = arr.<span class="function">reshape</span>(<span class="number">3</span>, <span class="number">4</span>)
+<span class="function">print</span>(reshaped)
+
+<span class="comment"># 轉置（transpose）</span>
+transposed = reshaped.<span class="function">T</span>
+<span class="function">print</span>(transposed)
+
+<span class="comment"># flatten - 展平為一維</span>
+flattened = reshaped.<span class="function">flatten</span>()
+<span class="function">print</span>(flattened)
+
+<span class="comment"># ravel - 展平為一維（返回視圖，更快）</span>
+raveled = reshaped.<span class="function">ravel</span>()
+<span class="function">print</span>(raveled)</div>
+
+                                <div class="code-output">[[ 0  1  2  3]
+ [ 4  5  6  7]
+ [ 8  9 10 11]]
+
+[[ 0  4  8]
+ [ 1  5  9]
+ [ 2  6 10]
+ [ 3  7 11]]
+
+[ 0  1  2  3  4  5  6  7  8  9 10 11]
+[ 0  1  2  3  4  5  6  7  8  9 10 11]</div>
+
+                                <h4>陣列拼接</h4>
+
+                                <div class="code-block">arr1 = np.<span class="function">array</span>([[<span class="number">1</span>, <span class="number">2</span>], [<span class="number">3</span>, <span class="number">4</span>]])
+arr2 = np.<span class="function">array</span>([[<span class="number">5</span>, <span class="number">6</span>], [<span class="number">7</span>, <span class="number">8</span>]])
+
+<span class="comment"># 垂直堆疊（增加列）</span>
+v_stack = np.<span class="function">vstack</span>((arr1, arr2))
+<span class="function">print</span>(v_stack)
+
+<span class="comment"># 水平堆疊（增加欄）</span>
+h_stack = np.<span class="function">hstack</span>((arr1, arr2))
+<span class="function">print</span>(h_stack)</div>
+
+                                <div class="code-output">[[1 2]
+ [3 4]
+ [5 6]
+ [7 8]]
+
+[[1 2 5 6]
+ [3 4 7 8]]</div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">6.4</div>
+                                <h3 class="lesson-title">陣列運算</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>向量化運算（Vectorization）</h4>
+                                <p>NumPy 的核心優勢：直接對整個陣列進行運算，無需迴圈。</p>
+
+                                <p><strong>算術運算</strong></p>
+                                <div class="code-block">arr = np.<span class="function">array</span>([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>])
+
+<span class="function">print</span>(arr + <span class="number">10</span>)     <span class="comment"># [11 12 13 14 15] 每個元素 +10</span>
+<span class="function">print</span>(arr * <span class="number">2</span>)      <span class="comment"># [ 2  4  6  8 10] 每個元素 ×2</span>
+<span class="function">print</span>(arr ** <span class="number">2</span>)     <span class="comment"># [ 1  4  9 16 25] 每個元素平方</span>
+<span class="function">print</span>(<span class="number">1</span> / arr)      <span class="comment"># [1.   0.5  0.33 0.25 0.2 ] 每個元素倒數</span></div>
+
+                                <p><strong>陣列間運算</strong></p>
+                                <div class="code-block">arr1 = np.<span class="function">array</span>([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>])
+arr2 = np.<span class="function">array</span>([<span class="number">4</span>, <span class="number">5</span>, <span class="number">6</span>])
+
+<span class="function">print</span>(arr1 + arr2)  <span class="comment"># [5 7 9] 對應元素相加</span>
+<span class="function">print</span>(arr1 * arr2)  <span class="comment"># [ 4 10 18] 對應元素相乘</span>
+<span class="function">print</span>(arr2 - arr1)  <span class="comment"># [3 3 3] 對應元素相減</span></div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">廣播（Broadcasting）</div>
+                                    <p>當不同形狀的陣列運算時，NumPy 會自動擴展較小的陣列以匹配較大陣列的形狀。例如：<code>[1,2,3] + 10</code> 會自動變成 <code>[1,2,3] + [10,10,10]</code></p>
+                                </div>
+
+                                <p><strong>比較運算</strong></p>
+                                <div class="code-block">arr = np.<span class="function">array</span>([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>])
+
+<span class="function">print</span>(arr > <span class="number">3</span>)         <span class="comment"># [False False False  True  True]</span>
+<span class="function">print</span>(arr == <span class="number">3</span>)        <span class="comment"># [False False  True False False]</span>
+<span class="function">print</span>(arr % <span class="number">2</span> == <span class="number">0</span>)   <span class="comment"># [False  True False  True False] 偶數</span></div>
+
+                                <h4>數學函數</h4>
+
+                                <div class="code-block">arr = np.<span class="function">array</span>([<span class="number">1</span>, <span class="number">4</span>, <span class="number">9</span>, <span class="number">16</span>, <span class="number">25</span>])
+
+<span class="comment"># 基本數學函數</span>
+<span class="function">print</span>(np.<span class="function">sqrt</span>(arr))      <span class="comment"># [1. 2. 3. 4. 5.] 平方根</span>
+<span class="function">print</span>(np.<span class="function">exp</span>(arr))       <span class="comment"># 指數函數</span>
+<span class="function">print</span>(np.<span class="function">log</span>(arr))       <span class="comment"># 自然對數</span>
+<span class="function">print</span>(np.<span class="function">abs</span>(arr))       <span class="comment"># 絕對值</span>
+
+<span class="comment"># 三角函數</span>
+angles = np.<span class="function">array</span>([<span class="number">0</span>, <span class="number">30</span>, <span class="number">45</span>, <span class="number">60</span>, <span class="number">90</span>])
+radians = np.<span class="function">radians</span>(angles)  <span class="comment"># 角度轉弧度</span>
+<span class="function">print</span>(np.<span class="function">sin</span>(radians))
+<span class="function">print</span>(np.<span class="function">cos</span>(radians))</div>
+
+                                <h4>統計函數</h4>
+
+                                <div class="code-block">arr = np.<span class="function">array</span>([[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>],
+                  [<span class="number">4</span>, <span class="number">5</span>, <span class="number">6</span>],
+                  [<span class="number">7</span>, <span class="number">8</span>, <span class="number">9</span>]])
+
+<span class="function">print</span>(arr.<span class="function">sum</span>())        <span class="comment"># 45 (總和)</span>
+<span class="function">print</span>(arr.<span class="function">mean</span>())       <span class="comment"># 5.0 (平均值)</span>
+<span class="function">print</span>(arr.<span class="function">std</span>())        <span class="comment"># 2.58 (標準差)</span>
+<span class="function">print</span>(arr.<span class="function">var</span>())        <span class="comment"># 6.67 (變異數)</span>
+<span class="function">print</span>(arr.<span class="function">min</span>())        <span class="comment"># 1 (最小值)</span>
+<span class="function">print</span>(arr.<span class="function">max</span>())        <span class="comment"># 9 (最大值)</span>
+
+<span class="comment"># 按軸計算</span>
+<span class="function">print</span>(arr.<span class="function">sum</span>(axis=<span class="number">0</span>))  <span class="comment"># [12 15 18] 每欄的和</span>
+<span class="function">print</span>(arr.<span class="function">sum</span>(axis=<span class="number">1</span>))  <span class="comment"># [ 6 15 24] 每列的和</span></div>
+
+                                <div class="code-output">45
+5.0
+2.581988897471611
+6.666666666666667
+1
+9
+[12 15 18]
+[ 6 15 24]</div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">axis 參數</div>
+                                    <p>
+                                        • <strong>axis=0：</strong>沿著列的方向（垂直方向），結果是每欄的統計值<br>
+                                        • <strong>axis=1：</strong>沿著欄的方向（水平方向），結果是每列的統計值<br>
+                                        • <strong>不指定 axis：</strong>計算整個陣列
+                                    </p>
+                                </div>
+
+                                <h4>其他實用函數</h4>
+
+                                <div class="code-block">arr = np.<span class="function">array</span>([<span class="number">3</span>, <span class="number">1</span>, <span class="number">4</span>, <span class="number">1</span>, <span class="number">5</span>, <span class="number">9</span>, <span class="number">2</span>, <span class="number">6</span>])
+
+<span class="comment"># 排序</span>
+<span class="function">print</span>(np.<span class="function">sort</span>(arr))           <span class="comment"># [1 1 2 3 4 5 6 9]</span>
+
+<span class="comment"># 找出最大值的索引</span>
+<span class="function">print</span>(arr.<span class="function">argmax</span>())           <span class="comment"># 5 (值 9 的索引)</span>
+
+<span class="comment"># 找出最小值的索引</span>
+<span class="function">print</span>(arr.<span class="function">argmin</span>())           <span class="comment"># 1 (值 1 第一次出現的索引)</span>
+
+<span class="comment"># 不重複的值</span>
+<span class="function">print</span>(np.<span class="function">unique</span>(arr))        <span class="comment"># [1 2 3 4 5 6 9]</span>
+
+<span class="comment"># 累加</span>
+<span class="function">print</span>(arr.<span class="function">cumsum</span>())          <span class="comment"># [ 3  4  8  9 14 23 25 31]</span></div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">6.5</div>
+                                <h3 class="lesson-title">實用技巧與最佳實踐</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>避免使用 Python 迴圈</h4>
+
+                                <div class="comparison-grid">
+                                    <div class="comparison-card">
+                                        <h5>不好的做法（慢）</h5>
+                                        <div class="code-block" style="margin: 12px 0; font-size: 12px;">arr = np.<span class="function">arange</span>(<span class="number">1000</span>)
+result = []
+<span class="keyword">for</span> i <span class="keyword">in</span> arr:
+    result.<span class="function">append</span>(i ** <span class="number">2</span>)
+result = np.<span class="function">array</span>(result)</div>
+                                    </div>
+                                    <div class="comparison-card highlight">
+                                        <h5>好的做法（快）</h5>
+                                        <div class="code-block" style="margin: 12px 0; font-size: 12px;">arr = np.<span class="function">arange</span>(<span class="number">1000</span>)
+result = arr ** <span class="number">2</span></div>
+                                    </div>
+                                </div>
+
+                                <h4>條件賦值：np.where()</h4>
+                                <p>根據條件選擇不同的值，相當於向量化的 if-else。</p>
+
+                                <div class="code-block">scores = np.<span class="function">array</span>([<span class="number">85</span>, <span class="number">92</span>, <span class="number">78</span>, <span class="number">95</span>, <span class="number">88</span>])
+
+<span class="comment"># 及格（>=60）顯示"通過"，否則顯示"不通過"</span>
+result = np.<span class="function">where</span>(scores >= <span class="number">60</span>, <span class="string">"通過"</span>, <span class="string">"不通過"</span>)
+<span class="function">print</span>(result)
+
+<span class="comment"># 大於 90 的加 5 分，否則保持不變</span>
+adjusted = np.<span class="function">where</span>(scores > <span class="number">90</span>, scores + <span class="number">5</span>, scores)
+<span class="function">print</span>(adjusted)</div>
+
+                                <h4>陣列複製注意事項</h4>
+
+                                <div class="code-block">arr = np.<span class="function">array</span>([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>])
+
+<span class="comment"># 錯誤：這只是創建引用，不是複製</span>
+arr2 = arr
+arr2[<span class="number">0</span>] = <span class="number">999</span>
+<span class="function">print</span>(arr)   <span class="comment"># [999 2 3] 原陣列也被改變了！</span>
+
+<span class="comment"># 正確：使用 copy() 建立獨立副本</span>
+arr = np.<span class="function">array</span>([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>])
+arr3 = arr.<span class="function">copy</span>()
+arr3[<span class="number">0</span>] = <span class="number">999</span>
+<span class="function">print</span>(arr)   <span class="comment"># [1 2 3] 原陣列不受影響</span></div>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">視圖 vs 複製</div>
+                                    <p>NumPy 的切片操作返回的是視圖（view），不是複製。修改視圖會影響原陣列。如果需要獨立的副本，使用 <code>.copy()</code> 方法。</p>
+                                </div>
+
+                                <h4>處理缺失值</h4>
+
+                                <div class="code-block"><span class="comment"># NumPy 使用 nan 表示缺失值</span>
+arr = np.<span class="function">array</span>([<span class="number">1.0</span>, <span class="number">2.0</span>, np.nan, <span class="number">4.0</span>, <span class="number">5.0</span>])
+
+<span class="comment"># 檢查是否為 nan</span>
+<span class="function">print</span>(np.<span class="function">isnan</span>(arr))  <span class="comment"># [False False  True False False]</span>
+
+<span class="comment"># 移除 nan</span>
+clean_arr = arr[~np.<span class="function">isnan</span>(arr)]
+<span class="function">print</span>(clean_arr)  <span class="comment"># [1. 2. 4. 5.]</span>
+
+<span class="comment"># 用平均值填補 nan</span>
+mean_val = np.<span class="function">nanmean</span>(arr)  <span class="comment"># 忽略 nan 計算平均</span>
+arr[np.<span class="function">isnan</span>(arr)] = mean_val
+<span class="function">print</span>(arr)</div>
+
+                                <h4>效能優化技巧</h4>
+
+                                <ul>
+                                    <li><strong>預先分配記憶體：</strong>使用 <code>np.zeros()</code> 等函數預先建立陣列，而非動態增長</li>
+                                    <li><strong>使用適當的資料型態：</strong><code>float32</code> 比 <code>float64</code> 省記憶體且更快（精度夠用的話）</li>
+                                    <li><strong>避免不必要的複製：</strong>善用視圖機制</li>
+                                    <li><strong>使用向量化運算：</strong>完全避免 Python 層級的迴圈</li>
+                                    <li><strong>批次處理：</strong>一次處理大批數據比多次處理小批數據快</li>
+                                </ul>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">記憶體管理</div>
+                                    <p>NumPy 陣列是連續記憶體區塊，存取速度快。但要注意大型陣列可能耗盡記憶體。處理超大數據時考慮使用 Dask 或 chunking 策略。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Practice -->
+                    <section class="section">
+                        <h2 class="section-title">實作練習</h2>
+                        
+                        <div class="practice-box">
+                            <h3 class="practice-title">練習一：成績統計分析</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                使用 NumPy 分析一個班級的考試成績。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>建立一個包含 30 位學生成績的陣列（隨機整數 50-100）</li>
+                                <li>計算班級的平均分、最高分、最低分、標準差</li>
+                                <li>找出及格（>=60）的學生人數</li>
+                                <li>將成績分級：A(>=90)、B(80-89)、C(70-79)、D(60-69)、F(<60)</li>
+                                <li>計算每個等級的人數</li>
+                                <li>找出前 5 名學生的成績</li>
+                                <li>計算高於平均分的學生比例</li>
+                            </ol>
+                        </div>
+
+                        <div class="practice-box">
+                            <h3 class="practice-title">練習二：銷售數據分析</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                分析一週各產品的銷售數據。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>建立 7x5 陣列（7天 × 5種產品的銷售量）</li>
+                                <li>計算每種產品的週總銷量</li>
+                                <li>計算每天的總銷量</li>
+                                <li>找出銷量最好的產品和銷量最好的日期</li>
+                                <li>計算每種產品的平均日銷量</li>
+                                <li>找出銷量低於平均值的天數</li>
+                                <li>如果產品單價為 [100, 150, 200, 120, 180]，計算總營收</li>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <!-- Summary -->
+                    <div class="summary-box">
+                        <h3 class="summary-title">本週學習總結</h3>
+                        <div class="summary-content">
+                            <p>完成本週課程後，你已經掌握 NumPy 的核心能力：</p>
+                            <ul class="summary-list">
+                                <li>理解 NumPy 的優勢與應用場景</li>
+                                <li>建立各種類型的陣列（zeros、ones、arange、random 等）</li>
+                                <li>掌握陣列的索引、切片與布林索引</li>
+                                <li>運用向量化運算提升程式效能</li>
+                                <li>使用數學與統計函數進行數據分析</li>
+                                <li>了解最佳實踐與效能優化技巧</li>
+                            </ul>
+                            <p style="margin-top: 16px;">
+                                NumPy 是 Python 數據科學生態系的基石。下週我們將學習 Pandas，它建立在 NumPy 之上，提供更高階的數據結構（DataFrame）和更方便的數據處理功能。NumPy 的基礎打得越紮實，Pandas 學起來就越輕鬆。建議多練習本週的陣列操作，特別是索引和向量化運算。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="lesson-nav">
+                        <a href="week5.html" class="nav-button prev">← 上一週：Python 基礎</a>
+                        <a href="week7.html" class="nav-button next">下一週：Pandas 入門 →</a>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習目標</h4>
+                        <ul class="objective-list">
+                            <li>建立與操作 NumPy 陣列</li>
+                            <li>掌握索引與切片技巧</li>
+                            <li>運用向量化運算</li>
+                            <li>使用統計與數學函數</li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習資源</h4>
+                        <ul class="resource-list">
+                            <li><a href="#">NumPy 官方文件</a></li>
+                            <li><a href="#">常用函數速查表</a></li>
+                            <li><a href="#">向量化運算範例</a></li>
+                            <li><a href="#">練習題解答</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">核心概念</h4>
+                        <ul class="objective-list">
+                            <li>ndarray 陣列物件</li>
+                            <li>向量化運算</li>
+                            <li>廣播機制</li>
+                            <li>布林索引</li>
+                            <li>軸（axis）概念</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

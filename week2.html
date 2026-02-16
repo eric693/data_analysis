@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 02 - 進階函數與公式應用 | 數據分析課程</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f4c75;
+            --highlight: #3282b8;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --border: #e1e8ed;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --code-bg: #f5f7fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--highlight);
+        }
+
+        .nav-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .week-nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .week-nav a {
+            padding: 8px 16px;
+            text-decoration: none;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .week-nav a:hover {
+            border-color: var(--highlight);
+            color: var(--highlight);
+        }
+
+        .week-nav a.disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 60px 0;
+        }
+
+        .week-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--highlight);
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 32px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .meta-value {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        main {
+            padding: 60px 0;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 48px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .sidebar-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .objective-list {
+            list-style: none;
+        }
+
+        .objective-list li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .objective-list li::before {
+            content: '—';
+            position: absolute;
+            left: 0;
+            color: var(--highlight);
+        }
+
+        .resource-list {
+            list-style: none;
+        }
+
+        .resource-list li {
+            margin-bottom: 12px;
+        }
+
+        .resource-list a {
+            display: block;
+            padding: 12px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .resource-list a:hover {
+            border-color: var(--highlight);
+            background: var(--bg-secondary);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            min-width: 0;
+        }
+
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-intro {
+            font-size: 17px;
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 32px;
+        }
+
+        /* Lesson Sections */
+        .lesson-block {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 32px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .lesson-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .lesson-number {
+            background: var(--highlight);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .lesson-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .lesson-content {
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        .lesson-content p {
+            margin-bottom: 16px;
+        }
+
+        .lesson-content h4 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 24px 0 12px 0;
+        }
+
+        .lesson-content ul, .lesson-content ol {
+            margin-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        .lesson-content li {
+            margin-bottom: 8px;
+            line-height: 1.7;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--highlight);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+
+        .code-block code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box-title {
+            font-weight: 600;
+            color: #f57c00;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .warning-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Success Box */
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .success-box-title {
+            font-weight: 600;
+            color: #2e7d32;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .success-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Practice Section */
+        .practice-box {
+            background: var(--bg-secondary);
+            border: 2px solid var(--highlight);
+            padding: 32px;
+            margin: 32px 0;
+            border-radius: 4px;
+        }
+
+        .practice-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .practice-steps {
+            counter-reset: step-counter;
+            list-style: none;
+        }
+
+        .practice-steps li {
+            counter-increment: step-counter;
+            padding-left: 40px;
+            position: relative;
+            margin-bottom: 16px;
+            line-height: 1.7;
+        }
+
+        .practice-steps li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: var(--highlight);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* Comparison Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            font-size: 14px;
+        }
+
+        .comparison-table th {
+            background: var(--accent);
+            color: white;
+            padding: 14px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            padding: 14px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: var(--bg-secondary);
+        }
+
+        /* Summary Box */
+        .summary-box {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--highlight) 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 4px;
+            margin: 40px 0;
+        }
+
+        .summary-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .summary-content {
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .summary-list {
+            list-style: none;
+            margin-top: 16px;
+        }
+
+        .summary-list li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .summary-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* Example Box */
+        .example-box {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            margin: 24px 0;
+            overflow: hidden;
+        }
+
+        .example-header {
+            background: var(--bg-secondary);
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .example-content {
+            padding: 24px;
+        }
+
+        /* Navigation Footer */
+        .lesson-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 32px;
+            border-top: 2px solid var(--border);
+        }
+
+        .nav-button {
+            padding: 16px 32px;
+            text-decoration: none;
+            border: 2px solid var(--highlight);
+            border-radius: 4px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .nav-button.prev {
+            color: var(--highlight);
+        }
+
+        .nav-button.next {
+            background: var(--highlight);
+            color: white;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(50, 130, 184, 0.3);
+        }
+
+        .nav-button.disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .lesson-nav {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="index.html" class="back-link">← 返回課程總覽</a>
+                <div class="nav-title">Week 02</div>
+            </div>
+            <div class="week-nav">
+                <a href="week1.html">← 上一週</a>
+                <a href="week3.html">下一週 →</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="container">
+            <div class="week-label">WEEK 02 / 16</div>
+            <h1>進階函數與公式應用</h1>
+            <div class="hero-meta">
+                <div class="meta-item">
+                    <span class="meta-label">學習時數</span>
+                    <span class="meta-value">5 小時</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">難度</span>
+                    <span class="meta-value">中階</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">實作專案</span>
+                    <span class="meta-value">2 個</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div class="container">
+            <div class="content-grid">
+                <div class="main-content">
+                    <!-- Introduction -->
+                    <section class="section">
+                        <h2 class="section-title">本週學習目標</h2>
+                        <p class="section-intro">
+                            Excel 的強大不僅在於計算，更在於能夠靈活運用各種函數來處理複雜的數據查詢與條件運算。本週將帶你掌握職場上最常用的進階函數，從經典的 VLOOKUP 到現代的 XLOOKUP，從簡單的條件判斷到複雜的陣列公式，讓你的數據處理能力提升到新的層次。
+                        </p>
+                    </section>
+
+                    <!-- Lesson 1 -->
+                    <section class="section">
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">2.1</div>
+                                <h3 class="lesson-title">VLOOKUP 與 HLOOKUP 查詢函數</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>VLOOKUP 是 Excel 中最常被使用的函數之一，用於在表格中垂直查找資料。掌握它能大幅提升工作效率。</p>
+
+                                <h4>VLOOKUP 基本語法</h4>
+                                <div class="code-block">
+                                    <code>
+=VLOOKUP(查找值, 查找範圍, 返回欄位編號, [精確或近似匹配])
+
+參數說明：
+• 查找值：要尋找的內容（如員工編號、產品代碼）
+• 查找範圍：要搜尋的表格範圍
+• 返回欄位編號：從查找範圍左側算起的第幾欄
+• 精確或近似：FALSE(0)=精確匹配，TRUE(1)=近似匹配
+                                    </code>
+                                </div>
+
+                                <div class="example-box">
+                                    <div class="example-header">實例：查詢員工薪資</div>
+                                    <div class="example-content">
+                                        <p><strong>情境：</strong>有一份員工名單（A:B），包含員工編號和姓名。另有薪資表（D:E），包含員工編號和薪資。現在要在名單中加入薪資欄位。</p>
+                                        
+                                        <div class="code-block">
+                                            <code>
+=VLOOKUP(A2, $D$2:$E$100, 2, FALSE)
+
+解析：
+• A2 是要查找的員工編號
+• $D$2:$E$100 是薪資表範圍（絕對引用）
+• 2 表示返回第2欄（薪資欄）
+• FALSE 表示必須完全匹配
+                                            </code>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h4>VLOOKUP 常見錯誤與解決</h4>
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>錯誤訊息</th>
+                                            <th>原因</th>
+                                            <th>解決方法</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>#N/A</td>
+                                            <td>找不到匹配值</td>
+                                            <td>檢查查找值是否存在，使用 IFERROR 處理</td>
+                                        </tr>
+                                        <tr>
+                                            <td>#REF!</td>
+                                            <td>欄位編號超出範圍</td>
+                                            <td>確認返回欄位不大於查找範圍總欄數</td>
+                                        </tr>
+                                        <tr>
+                                            <td>#VALUE!</td>
+                                            <td>欄位編號為負數</td>
+                                            <td>確認欄位編號 ≥ 1</td>
+                                        </tr>
+                                        <tr>
+                                            <td>錯誤結果</td>
+                                            <td>查找欄位未排序（近似匹配時）</td>
+                                            <td>使用 FALSE 進行精確匹配</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">VLOOKUP 的限制</div>
+                                    <p>VLOOKUP 只能向右查找，無法返回查找欄左側的數據。如果需要向左查找，請使用 INDEX-MATCH 組合或 XLOOKUP。</p>
+                                </div>
+
+                                <h4>HLOOKUP 水平查找</h4>
+                                <p>HLOOKUP 的邏輯與 VLOOKUP 相同，只是方向改為水平（橫向）查找。</p>
+
+                                <div class="code-block">
+                                    <code>
+=HLOOKUP(查找值, 查找範圍, 返回列編號, FALSE)
+
+使用時機：
+當數據是橫向排列時（如月份在第一列，數據在下方列）
+                                    </code>
+                                </div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">效能優化</div>
+                                    <p>對於大型表格（超過10萬列），VLOOKUP 可能變慢。建議使用絕對引用（$符號）固定查找範圍，避免每次計算都重新搜尋整個範圍。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">2.2</div>
+                                <h3 class="lesson-title">XLOOKUP 現代查詢神器</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>XLOOKUP 是 Microsoft 365 推出的新函數，解決了 VLOOKUP 的所有痛點，是未來的主流查找函數。</p>
+
+                                <h4>為什麼選擇 XLOOKUP？</h4>
+                                <ul>
+                                    <li>可以向左查找，不受欄位順序限制</li>
+                                    <li>語法更簡潔直觀</li>
+                                    <li>預設為精確匹配，不易出錯</li>
+                                    <li>可自訂找不到時的返回值</li>
+                                    <li>支援多欄位同時返回</li>
+                                    <li>效能更優秀</li>
+                                </ul>
+
+                                <h4>XLOOKUP 基本語法</h4>
+                                <div class="code-block">
+                                    <code>
+=XLOOKUP(查找值, 查找陣列, 返回陣列, [找不到時返回], [匹配模式], [搜尋模式])
+
+基本使用（前3個參數）：
+=XLOOKUP(A2, D:D, E:E)
+
+完整使用：
+=XLOOKUP(A2, D:D, E:E, "查無此人", 0, 1)
+                                    </code>
+                                </div>
+
+                                <div class="example-box">
+                                    <div class="example-header">VLOOKUP vs XLOOKUP 比較</div>
+                                    <div class="example-content">
+                                        <table class="comparison-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>功能</th>
+                                                    <th>VLOOKUP</th>
+                                                    <th>XLOOKUP</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>查找方向</td>
+                                                    <td>只能向右</td>
+                                                    <td>任意方向</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>預設匹配</td>
+                                                    <td>近似匹配（易出錯）</td>
+                                                    <td>精確匹配（安全）</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>找不到處理</td>
+                                                    <td>顯示 #N/A</td>
+                                                    <td>可自訂訊息</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>返回多欄</td>
+                                                    <td>不支援</td>
+                                                    <td>支援</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>語法複雜度</td>
+                                                    <td>中等</td>
+                                                    <td>簡單</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <h4>XLOOKUP 進階應用</h4>
+
+                                <p><strong>1. 返回多個欄位</strong></p>
+                                <div class="code-block">
+                                    <code>
+=XLOOKUP(A2, D:D, E:G)
+
+這會一次返回E、F、G三欄的資料
+需要選取3個儲存格橫向輸入公式，或使用溢出功能
+                                    </code>
+                                </div>
+
+                                <p><strong>2. 近似匹配（如查找級距）</strong></p>
+                                <div class="code-block">
+                                    <code>
+=XLOOKUP(A2, D:D, E:E, , 1)
+
+第5個參數：
+0 = 精確匹配
+-1 = 精確匹配或次小項
+1 = 精確匹配或次大項
+
+實例：根據分數查找等級
+分數    等級
+90      A
+80      B
+70      C
+=XLOOKUP(85, A:A, B:B, , 1)  → 返回 "B"
+                                    </code>
+                                </div>
+
+                                <p><strong>3. 反向搜尋（從下往上找）</strong></p>
+                                <div class="code-block">
+                                    <code>
+=XLOOKUP(A2, D:D, E:E, , 0, -1)
+
+第6個參數：
+1 = 從上往下搜尋（預設）
+-1 = 從下往上搜尋
+
+用途：找出最後一次出現的記錄
+                                    </code>
+                                </div>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">實務建議</div>
+                                    <p>如果你的組織使用 Microsoft 365，強烈建議全面改用 XLOOKUP。它不僅功能更強，語法也更易讀，有助於團隊協作和公式維護。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">2.3</div>
+                                <h3 class="lesson-title">INDEX-MATCH 萬能組合</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>INDEX-MATCH 是比 VLOOKUP 更靈活、更強大的查找方式，也是在沒有 XLOOKUP 時的最佳選擇。</p>
+
+                                <h4>理解 INDEX 和 MATCH</h4>
+
+                                <p><strong>INDEX 函數：</strong>從範圍中取出指定位置的值</p>
+                                <div class="code-block">
+                                    <code>
+=INDEX(範圍, 列號, 欄號)
+
+範例：
+=INDEX(A1:C10, 3, 2)  → 返回第3列第2欄的值（B3）
+                                    </code>
+                                </div>
+
+                                <p><strong>MATCH 函數：</strong>查找某值在範圍中的位置</p>
+                                <div class="code-block">
+                                    <code>
+=MATCH(查找值, 查找範圍, 匹配類型)
+
+範例：
+=MATCH("Apple", A1:A10, 0)  → 如果 "Apple" 在 A5，返回 5
+                                    </code>
+                                </div>
+
+                                <h4>INDEX-MATCH 組合應用</h4>
+                                <p>將兩者結合，就能實現比 VLOOKUP 更強大的查找：</p>
+
+                                <div class="code-block">
+                                    <code>
+=INDEX(返回欄位範圍, MATCH(查找值, 查找欄位範圍, 0))
+
+實例：查詢員工薪資（可向左查找）
+=INDEX($E$2:$E$100, MATCH(A2, $D$2:$D$100, 0))
+
+優勢：
+• 返回欄位可以在查找欄位左側
+• 當插入或刪除欄位時公式不會錯亂
+• 效能比 VLOOKUP 更好
+                                    </code>
+                                </div>
+
+                                <div class="example-box">
+                                    <div class="example-header">進階：雙向查找</div>
+                                    <div class="example-content">
+                                        <p><strong>情境：</strong>有一個交叉表格，需要同時匹配列和欄來找到對應的值。</p>
+                                        
+                                        <div class="code-block">
+                                            <code>
+        Q1    Q2    Q3    Q4
+產品A  100   120   130   140
+產品B  200   220   230   240
+產品C  300   320   330   340
+
+要查詢「產品B在Q3的銷量」：
+
+=INDEX($B$2:$E$4, 
+       MATCH("產品B", $A$2:$A$4, 0),
+       MATCH("Q3", $B$1:$E$1, 0))
+
+結果：230
+                                            </code>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h4>處理多重條件查找</h4>
+                                <p>當需要同時匹配多個條件時，可以使用輔助欄位或陣列公式：</p>
+
+                                <p><strong>方法一：輔助欄位</strong></p>
+                                <div class="code-block">
+                                    <code>
+在輔助欄中組合條件：
+=A2&"-"&B2
+
+然後用 INDEX-MATCH 查找這個組合值
+                                    </code>
+                                </div>
+
+                                <p><strong>方法二：陣列公式（進階）</strong></p>
+                                <div class="code-block">
+                                    <code>
+=INDEX(返回範圍, 
+       MATCH(1, (條件1範圍=條件1值)*(條件2範圍=條件2值), 0))
+
+需要用 Ctrl+Shift+Enter 輸入（Excel 2019 以前）
+                                    </code>
+                                </div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">何時使用 INDEX-MATCH？</div>
+                                    <p>
+                                        • 沒有 XLOOKUP 時的最佳替代方案<br>
+                                        • 需要向左查找時<br>
+                                        • 處理大型數據集需要更好的效能<br>
+                                        • 需要雙向查找（行和列同時匹配）
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">2.4</div>
+                                <h3 class="lesson-title">SUMIFS / COUNTIFS / AVERAGEIFS 條件統計</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>這組函數能夠根據多個條件進行統計，是數據分析中最實用的工具之一。</p>
+
+                                <h4>SUMIFS - 多條件加總</h4>
+                                <div class="code-block">
+                                    <code>
+=SUMIFS(加總範圍, 條件範圍1, 條件1, 條件範圍2, 條件2, ...)
+
+實例：計算台北地區、A產品的總銷售額
+=SUMIFS($E$2:$E$1000, $B$2:$B$1000, "台北", $C$2:$C$1000, "產品A")
+                                    </code>
+                                </div>
+
+                                <h4>COUNTIFS - 多條件計數</h4>
+                                <div class="code-block">
+                                    <code>
+=COUNTIFS(條件範圍1, 條件1, 條件範圍2, 條件2, ...)
+
+實例：計算6月份、金額>10000的訂單數
+=COUNTIFS($A$2:$A$1000, ">=2024/6/1", 
+          $A$2:$A$1000, "<=2024/6/30",
+          $D$2:$D$1000, ">10000")
+                                    </code>
+                                </div>
+
+                                <h4>AVERAGEIFS - 多條件平均</h4>
+                                <div class="code-block">
+                                    <code>
+=AVERAGEIFS(平均範圍, 條件範圍1, 條件1, 條件範圍2, 條件2, ...)
+
+實例：計算台北地區客戶的平均消費金額
+=AVERAGEIFS($E$2:$E$1000, $B$2:$B$1000, "台北")
+                                    </code>
+                                </div>
+
+                                <h4>條件設定技巧</h4>
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>條件類型</th>
+                                            <th>寫法</th>
+                                            <th>說明</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>等於</td>
+                                            <td>"台北" 或 A2</td>
+                                            <td>直接寫值或引用</td>
+                                        </tr>
+                                        <tr>
+                                            <td>不等於</td>
+                                            <td>"&lt;&gt;台北"</td>
+                                            <td>用 &lt;&gt; 表示不等於</td>
+                                        </tr>
+                                        <tr>
+                                            <td>大於</td>
+                                            <td>"&gt;1000"</td>
+                                            <td>比較運算符要加引號</td>
+                                        </tr>
+                                        <tr>
+                                            <td>日期範圍</td>
+                                            <td>"&gt;="&A1</td>
+                                            <td>用 & 串接儲存格引用</td>
+                                        </tr>
+                                        <tr>
+                                            <td>文字包含</td>
+                                            <td>"*台北*"</td>
+                                            <td>用 * 表示任意字元</td>
+                                        </tr>
+                                        <tr>
+                                            <td>空白</td>
+                                            <td>""</td>
+                                            <td>兩個雙引號表示空白</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="example-box">
+                                    <div class="example-header">實戰案例：銷售報表分析</div>
+                                    <div class="example-content">
+                                        <p><strong>需求：</strong>從銷售明細表中統計各種情境的數據</p>
+                                        
+                                        <div class="code-block">
+                                            <code>
+1. 計算本月台北地區的總銷售額：
+=SUMIFS(銷售額, 地區, "台北", 
+        日期, "&gt;="&DATE(2024,6,1), 
+        日期, "&lt;="&DATE(2024,6,30))
+
+2. 計算高價值客戶數（消費>50000）：
+=COUNTIFS(消費金額, "&gt;50000")
+
+3. 計算A級客戶的平均客單價：
+=AVERAGEIFS(訂單金額, 客戶等級, "A")
+
+4. 計算特定業務員在Q2的業績：
+=SUMIFS(銷售額, 業務員, "王小明",
+        日期, "&gt;="&DATE(2024,4,1),
+        日期, "&lt;="&DATE(2024,6,30))
+                                            </code>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">常見錯誤</div>
+                                    <p>
+                                        • 條件範圍的大小必須相同<br>
+                                        • 數值條件要加引號（如 "&gt;1000"）<br>
+                                        • 日期條件要使用 DATE 函數或儲存格引用<br>
+                                        • 通配符 * 和 ? 只能用於文字條件
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">2.5</div>
+                                <h3 class="lesson-title">陣列公式基礎</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>陣列公式是 Excel 的進階功能，能一次處理多個值的計算，在 Excel 365 中更是有了革命性的改進。</p>
+
+                                <h4>什麼是陣列公式？</h4>
+                                <p>陣列公式可以對一整組數據進行運算，而不是單一儲存格。在舊版 Excel 中需要用 Ctrl+Shift+Enter 輸入，在 Excel 365 中則自動支援動態陣列。</p>
+
+                                <h4>傳統陣列公式（Excel 2019 以前）</h4>
+                                <div class="code-block">
+                                    <code>
+範例：一次計算多個儲存格的乘積
+={A1:A10 * B1:B10}
+
+輸入方式：
+1. 選取要放置結果的儲存格範圍（如C1:C10）
+2. 輸入公式
+3. 按 Ctrl+Shift+Enter（公式會自動加上 {} 括號）
+                                    </code>
+                                </div>
+
+                                <h4>動態陣列（Excel 365）</h4>
+                                <p>在 Excel 365 中，陣列公式會自動「溢出」到鄰近的儲存格：</p>
+
+                                <div class="code-block">
+                                    <code>
+只需要在一個儲存格輸入：
+=A1:A10 * B1:B10
+
+結果會自動填滿到需要的範圍（不需要 Ctrl+Shift+Enter）
+                                    </code>
+                                </div>
+
+                                <h4>實用的陣列函數（Excel 365）</h4>
+
+                                <p><strong>1. UNIQUE - 去除重複值</strong></p>
+                                <div class="code-block">
+                                    <code>
+=UNIQUE(A2:A1000)
+
+自動列出 A 欄中所有不重複的值
+                                    </code>
+                                </div>
+
+                                <p><strong>2. SORT - 排序</strong></p>
+                                <div class="code-block">
+                                    <code>
+=SORT(A2:C1000, 2, -1)
+
+參數說明：
+• A2:C1000：要排序的範圍
+• 2：按第2欄排序
+• -1：降序（1為升序）
+                                    </code>
+                                </div>
+
+                                <p><strong>3. FILTER - 篩選</strong></p>
+                                <div class="code-block">
+                                    <code>
+=FILTER(A2:E1000, C2:C1000="台北")
+
+自動篩選出地區為「台北」的所有列
+可設定多重條件：
+=FILTER(A2:E1000, (C2:C1000="台北")*(D2:D1000>10000))
+                                    </code>
+                                </div>
+
+                                <p><strong>4. SEQUENCE - 產生數列</strong></p>
+                                <div class="code-block">
+                                    <code>
+=SEQUENCE(10)        → 產生 1 到 10
+=SEQUENCE(5, 3)      → 產生 5列3欄的數列
+=SEQUENCE(10, 1, 0, 5) → 從0開始，每次+5
+                                    </code>
+                                </div>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">Excel 365 的優勢</div>
+                                    <p>如果你使用 Excel 365，動態陣列功能將大幅簡化數據處理流程。許多過去需要輔助欄位或複雜公式才能完成的工作，現在一個函數就能搞定。</p>
+                                </div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">學習建議</div>
+                                    <p>陣列公式概念較為抽象，建議從簡單的範例開始練習，逐步理解其運作邏輯。在 Excel 365 中，可以多嘗試 UNIQUE、SORT、FILTER 這些新函數，它們能顯著提升工作效率。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Practice -->
+                    <section class="section">
+                        <h2 class="section-title">實作練習</h2>
+                        
+                        <div class="practice-box">
+                            <h3 class="practice-title">專案一：客戶訂單分析系統</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                建立一個完整的客戶訂單查詢與統計系統，整合本週學習的所有函數。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>下載練習檔案「week2_orders.xlsx」，包含訂單明細表和客戶資料表</li>
+                                <li>使用 XLOOKUP（或 VLOOKUP）在訂單表中自動帶入客戶姓名、電話、地址</li>
+                                <li>使用 SUMIFS 建立地區銷售統計表（計算各地區的總銷售額）</li>
+                                <li>使用 COUNTIFS 統計各產品類別的訂單數量</li>
+                                <li>使用 AVERAGEIFS 計算各客戶等級的平均訂單金額</li>
+                                <li>使用 INDEX-MATCH 建立雙向查詢表（依產品和月份查詢銷量）</li>
+                                <li>加入錯誤處理：使用 IFERROR 處理找不到的情況</li>
+                            </ol>
+
+                            <div class="info-box" style="margin-top: 24px;">
+                                <div class="info-box-title">完成標準</div>
+                                <p>
+                                    ✓ 所有查詢公式都能正確運作<br>
+                                    ✓ 統計數字準確無誤<br>
+                                    ✓ 沒有 #N/A 或 #REF! 錯誤<br>
+                                    ✓ 公式使用絕對引用，可向下複製
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="practice-box">
+                            <h3 class="practice-title">專案二：業績排名與獎金計算</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                設計一個自動化的業績排名系統，並根據條件計算獎金。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>使用 SUMIFS 彙總每位業務員的月度業績</li>
+                                <li>使用 RANK 函數計算業績排名</li>
+                                <li>使用多層 IF 或 IFS 根據業績級距計算獎金比例</li>
+                                <li>使用 COUNTIFS 統計達標人數（業績 > 目標值）</li>
+                                <li>建立前三名業務員的資訊卡（使用 INDEX-MATCH）</li>
+                                <li>進階：使用動態陣列函數（FILTER/SORT）自動列出前十名</li>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <!-- Summary -->
+                    <div class="summary-box">
+                        <h3 class="summary-title">本週學習總結</h3>
+                        <div class="summary-content">
+                            <p>完成本週課程後，你已經掌握 Excel 中最核心的查詢與統計函數：</p>
+                            <ul class="summary-list">
+                                <li>VLOOKUP/HLOOKUP 的使用方法與限制</li>
+                                <li>XLOOKUP 現代查詢函數的強大功能</li>
+                                <li>INDEX-MATCH 靈活組合的高級應用</li>
+                                <li>SUMIFS/COUNTIFS/AVERAGEIFS 多條件統計</li>
+                                <li>陣列公式的基本概念與動態陣列函數</li>
+                            </ul>
+                            <p style="margin-top: 16px;">
+                                這些函數是 Excel 數據分析的核心工具，幾乎所有的數據處理工作都會用到它們。建議多加練習，直到能夠不看語法說明就流暢使用為止。下週我們將學習樞紐分析表，它能將這些函數的分析結果視覺化呈現。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="lesson-nav">
+                        <a href="week1.html" class="nav-button prev">← 上一週：數據清理</a>
+                        <a href="week3.html" class="nav-button next">下一週：樞紐分析表 →</a>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習目標</h4>
+                        <ul class="objective-list">
+                            <li>掌握 VLOOKUP/XLOOKUP 查詢</li>
+                            <li>精通 INDEX-MATCH 組合</li>
+                            <li>運用條件統計函數</li>
+                            <li>理解陣列公式概念</li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習資源</h4>
+                        <ul class="resource-list">
+                            <li><a href="#">下載練習檔案</a></li>
+                            <li><a href="#">函數速查手冊</a></li>
+                            <li><a href="#">常見錯誤解決方案</a></li>
+                            <li><a href="#">Excel 365 新函數指南</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">重點函數</h4>
+                        <ul class="objective-list">
+                            <li>VLOOKUP / XLOOKUP</li>
+                            <li>INDEX / MATCH</li>
+                            <li>SUMIFS / COUNTIFS</li>
+                            <li>AVERAGEIFS</li>
+                            <li>UNIQUE / FILTER / SORT</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

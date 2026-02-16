@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 11 - Matplotlib 資料視覺化基礎 | 數據分析課程</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --border: #e1e8ed;
+            --success: #00b894;
+            --viz-blue: #11557c;
+            --viz-orange: #f77f00;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Noto Sans TC', sans-serif; color: var(--text); background: var(--bg); line-height: 1.7; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+        nav { background: white; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; max-width: 1200px; margin: 0 auto; }
+        .nav-left { display: flex; align-items: center; gap: 24px; }
+        .back-link { text-decoration: none; color: var(--text-light); font-size: 14px; transition: color 0.3s ease; }
+        .back-link:hover { color: var(--viz-blue); }
+        .nav-title { font-size: 16px; font-weight: 600; color: var(--primary); }
+        .week-nav { display: flex; gap: 12px; }
+        .week-nav a { padding: 8px 16px; text-decoration: none; color: var(--text); border: 1px solid var(--border); border-radius: 4px; font-size: 14px; transition: all 0.3s ease; }
+        .week-nav a:hover { border-color: var(--viz-blue); color: var(--viz-blue); }
+
+        .hero { background: linear-gradient(135deg, var(--viz-blue) 0%, #0d4062 100%); color: white; padding: 60px 0; }
+        .week-label { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 2px; color: var(--viz-orange); margin-bottom: 12px; }
+        .hero h1 { font-size: 42px; font-weight: 700; margin-bottom: 16px; line-height: 1.2; }
+        .hero-meta { display: flex; gap: 32px; margin-top: 24px; flex-wrap: wrap; }
+        .meta-item { display: flex; flex-direction: column; gap: 4px; }
+        .meta-label { font-size: 12px; color: rgba(255, 255, 255, 0.6); text-transform: uppercase; letter-spacing: 1px; }
+        .meta-value { font-size: 16px; font-weight: 500; }
+
+        main { padding: 60px 0; }
+        .content-grid { display: grid; grid-template-columns: 1fr 300px; gap: 48px; }
+        .sidebar { position: sticky; top: 100px; height: fit-content; }
+        .sidebar-section { background: var(--bg-secondary); border: 1px solid var(--border); padding: 24px; margin-bottom: 24px; border-radius: 4px; }
+        .sidebar-title { font-size: 14px; font-weight: 600; color: var(--primary); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; }
+        .objective-list { list-style: none; }
+        .objective-list li { padding: 8px 0; padding-left: 20px; position: relative; font-size: 14px; color: var(--text); }
+        .objective-list li::before { content: '—'; position: absolute; left: 0; color: var(--viz-blue); }
+
+        .section { margin-bottom: 60px; }
+        .section-title { font-size: 28px; font-weight: 700; color: var(--primary); margin-bottom: 24px; padding-bottom: 12px; border-bottom: 2px solid var(--border); }
+        .section-intro { font-size: 17px; color: var(--text-light); line-height: 1.8; margin-bottom: 32px; }
+
+        .lesson-block { background: white; border: 1px solid var(--border); padding: 32px; margin-bottom: 24px; border-radius: 4px; }
+        .lesson-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .lesson-number { background: var(--viz-blue); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+        .lesson-title { font-size: 22px; font-weight: 600; color: var(--primary); }
+        .lesson-content { color: var(--text); line-height: 1.8; }
+        .lesson-content h4 { font-size: 18px; font-weight: 600; color: var(--primary); margin: 24px 0 12px 0; }
+        .lesson-content p { margin-bottom: 16px; }
+        .lesson-content ul { margin-left: 24px; margin-bottom: 16px; }
+        .lesson-content li { margin-bottom: 8px; }
+
+        .code-block { background: #2d2d2d; color: #f8f8f2; border: 1px solid #444; border-left: 4px solid var(--viz-blue); padding: 20px; margin: 20px 0; border-radius: 4px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 1.6; }
+        .code-block .comment { color: #75715e; }
+        .code-block .keyword { color: #66d9ef; }
+        .code-block .string { color: #e6db74; }
+        .code-block .number { color: #ae81ff; }
+        .code-block .function { color: #a6e22e; }
+
+        .info-box { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 20px; margin: 24px 0; border-radius: 4px; }
+        .info-box-title { font-weight: 600; color: #1976d2; margin-bottom: 8px; font-size: 16px; }
+        .tip-box { background: #f3e5f5; border-left: 4px solid #9c27b0; padding: 20px; margin: 24px 0; border-radius: 4px; }
+        .tip-box-title { font-weight: 600; color: #7b1fa2; margin-bottom: 8px; font-size: 16px; }
+
+        .data-table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 14px; }
+        .data-table th { background: var(--primary); color: white; padding: 12px; text-align: left; font-weight: 600; }
+        .data-table td { padding: 12px; border-bottom: 1px solid var(--border); }
+        .data-table code { font-family: 'JetBrains Mono', monospace; background: #f5f7fa; padding: 2px 6px; border-radius: 3px; font-size: 13px; }
+
+        .summary-box { background: linear-gradient(135deg, var(--viz-blue) 0%, #0d4062 100%); color: white; padding: 32px; border-radius: 4px; margin: 40px 0; }
+        .summary-title { font-size: 22px; font-weight: 600; margin-bottom: 16px; }
+        .summary-list { list-style: none; margin-top: 16px; }
+        .summary-list li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-list li::before { content: '—'; position: absolute; left: 0; font-weight: bold; }
+
+        .lesson-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 32px; border-top: 2px solid var(--border); }
+        .nav-button { padding: 16px 32px; text-decoration: none; border: 2px solid var(--viz-blue); border-radius: 4px; font-weight: 600; transition: all 0.3s ease; display: inline-block; }
+        .nav-button.prev { color: var(--viz-blue); }
+        .nav-button.next { background: var(--viz-blue); color: white; }
+
+        @media (max-width: 968px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .sidebar { position: static; }
+            .hero h1 { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="index.html" class="back-link">← 返回課程總覽</a>
+                <div class="nav-title">Week 11</div>
+            </div>
+            <div class="week-nav">
+                <a href="week10.html">← 上一週</a>
+                <a href="week12.html">下一週 →</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="container">
+            <div class="week-label">WEEK 11 / 16 — VISUALIZATION PHASE</div>
+            <h1>Matplotlib 資料視覺化基礎</h1>
+            <div class="hero-meta">
+                <div class="meta-item">
+                    <span class="meta-label">學習時數</span>
+                    <span class="meta-value">5 小時</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">難度</span>
+                    <span class="meta-value">中階</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">實作專案</span>
+                    <span class="meta-value">2 個</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div class="container">
+            <div class="content-grid">
+                <div class="main-content">
+                    <section class="section">
+                        <h2 class="section-title">本週學習目標</h2>
+                        <p class="section-intro">
+                            一張好的圖表勝過千言萬語。Matplotlib 是 Python 最基礎也最重要的視覺化套件，幾乎所有其他視覺化工具都建立在它之上。本週將帶你掌握 Matplotlib 的核心概念和常用圖表類型，學習如何將數據分析的結果轉化為清晰、專業的視覺化呈現。
+                        </p>
+                    </section>
+
+                    <section class="section">
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">11.1</div>
+                                <h3 class="lesson-title">Matplotlib 基礎架構</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>導入與第一個圖表</h4>
+                                <div class="code-block"><span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+
+<span class="comment"># 中文字體設定</span>
+plt.rcParams[<span class="string">'font.sans-serif'</span>] = [<span class="string">'Microsoft JhengHei'</span>]
+plt.rcParams[<span class="string">'axes.unicode_minus'</span>] = <span class="keyword">False</span>
+
+<span class="comment"># 第一個圖表</span>
+x = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>]
+y = [<span class="number">2</span>, <span class="number">4</span>, <span class="number">6</span>, <span class="number">8</span>, <span class="number">10</span>]
+plt.<span class="function">plot</span>(x, y)
+plt.<span class="function">title</span>(<span class="string">'簡單折線圖'</span>)
+plt.<span class="function">show</span>()</div>
+
+                                <h4>物件導向介面（推薦）</h4>
+                                <div class="code-block">fig, ax = plt.<span class="function">subplots</span>(figsize=(<span class="number">10</span>, <span class="number">6</span>))
+ax.<span class="function">plot</span>(x, y)
+ax.<span class="function">set_title</span>(<span class="string">'標題'</span>)
+ax.<span class="function">set_xlabel</span>(<span class="string">'X 軸'</span>)
+ax.<span class="function">set_ylabel</span>(<span class="string">'Y 軸'</span>)
+ax.<span class="function">grid</span>(<span class="keyword">True</span>, alpha=<span class="number">0.3</span>)
+plt.<span class="function">show</span>()</div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">Figure 與 Axes</div>
+                                    <p>Figure 是整個圖表視窗，Axes 是具體的繪圖區域。一個 Figure 可以包含多個 Axes（子圖）。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">11.2</div>
+                                <h3 class="lesson-title">常用圖表類型</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>折線圖</h4>
+                                <div class="code-block">x = np.<span class="function">linspace</span>(<span class="number">0</span>, <span class="number">10</span>, <span class="number">100</span>)
+y1 = np.<span class="function">sin</span>(x)
+y2 = np.<span class="function">cos</span>(x)
+
+fig, ax = plt.<span class="function">subplots</span>()
+ax.<span class="function">plot</span>(x, y1, label=<span class="string">'sin(x)'</span>, linewidth=<span class="number">2</span>)
+ax.<span class="function">plot</span>(x, y2, label=<span class="string">'cos(x)'</span>, linestyle=<span class="string">'--'</span>)
+ax.<span class="function">legend</span>()
+plt.<span class="function">show</span>()</div>
+
+                                <table class="data-table">
+                                    <thead>
+                                        <tr><th>參數</th><th>說明</th><th>常用值</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td><code>color</code></td><td>線條顏色</td><td>'blue', '#FF5733'</td></tr>
+                                        <tr><td><code>linewidth</code></td><td>線條寬度</td><td>1, 2, 3</td></tr>
+                                        <tr><td><code>linestyle</code></td><td>線條樣式</td><td>'-', '--', '-.', ':'</td></tr>
+                                        <tr><td><code>marker</code></td><td>標記符號</td><td>'o', 's', '^'</td></tr>
+                                    </tbody>
+                                </table>
+
+                                <h4>長條圖</h4>
+                                <div class="code-block">categories = [<span class="string">'A'</span>, <span class="string">'B'</span>, <span class="string">'C'</span>, <span class="string">'D'</span>]
+values = [<span class="number">25</span>, <span class="number">40</span>, <span class="number">30</span>, <span class="number">55</span>]
+
+fig, ax = plt.<span class="function">subplots</span>()
+ax.<span class="function">bar</span>(categories, values, color=<span class="string">'steelblue'</span>)
+ax.<span class="function">set_ylabel</span>(<span class="string">'銷量'</span>)
+plt.<span class="function">show</span>()</div>
+
+                                <h4>散點圖與直方圖</h4>
+                                <div class="code-block"><span class="comment"># 散點圖</span>
+ax.<span class="function">scatter</span>(x, y, alpha=<span class="number">0.6</span>, s=<span class="number">50</span>)
+
+<span class="comment"># 直方圖</span>
+data = np.random.<span class="function">randn</span>(<span class="number">1000</span>)
+ax.<span class="function">hist</span>(data, bins=<span class="number">30</span>, alpha=<span class="number">0.7</span>)</div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">11.3</div>
+                                <h3 class="lesson-title">多子圖佈局</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>建立子圖網格</h4>
+                                <div class="code-block">fig, axes = plt.<span class="function">subplots</span>(<span class="number">2</span>, <span class="number">2</span>, figsize=(<span class="number">12</span>, <span class="number">10</span>))
+
+axes[<span class="number">0</span>, <span class="number">0</span>].<span class="function">plot</span>(x, y)
+axes[<span class="number">0</span>, <span class="number">1</span>].<span class="function">scatter</span>(x, y)
+axes[<span class="number">1</span>, <span class="number">0</span>].<span class="function">bar</span>(categories, values)
+axes[<span class="number">1</span>, <span class="number">1</span>].<span class="function">hist</span>(data, bins=<span class="number">30</span>)
+
+plt.<span class="function">tight_layout</span>()
+plt.<span class="function">show</span>()</div>
+
+                                <div class="tip-box">
+                                    <div class="tip-box-title">多子圖最佳實踐</div>
+                                    <p>使用 tight_layout 自動調整間距，為每個子圖設定清晰的標題，不要在單一圖表放太多子圖（建議不超過 9 個）。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">11.4</div>
+                                <h3 class="lesson-title">與 Pandas 整合</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>DataFrame 直接繪圖</h4>
+                                <div class="code-block"><span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+
+df = pd.<span class="function">DataFrame</span>({
+    <span class="string">'月份'</span>: [<span class="string">'1月'</span>, <span class="string">'2月'</span>, <span class="string">'3月'</span>],
+    <span class="string">'銷量'</span>: [<span class="number">100</span>, <span class="number">120</span>, <span class="number">140</span>]
+})
+
+df.<span class="function">plot</span>(x=<span class="string">'月份'</span>, y=<span class="string">'銷量'</span>, kind=<span class="string">'bar'</span>)
+plt.<span class="function">show</span>()</div>
+
+                                <h4>整合進階控制</h4>
+                                <div class="code-block">fig, ax = plt.<span class="function">subplots</span>(figsize=(<span class="number">10</span>, <span class="number">6</span>))
+df.<span class="function">plot</span>(x=<span class="string">'月份'</span>, y=<span class="string">'銷量'</span>, ax=ax, marker=<span class="string">'o'</span>)
+ax.<span class="function">set_title</span>(<span class="string">'月度趨勢'</span>, fontsize=<span class="number">16</span>)
+ax.<span class="function">grid</span>(<span class="keyword">True</span>, alpha=<span class="number">0.3</span>)
+plt.<span class="function">show</span>()</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="summary-box">
+                        <h3 class="summary-title">本週學習總結</h3>
+                        <div class="summary-content">
+                            <p>完成本週課程後，你已經掌握 Matplotlib 的核心技能：</p>
+                            <ul class="summary-list">
+                                <li>理解 Figure 與 Axes 的架構</li>
+                                <li>繪製常用圖表類型（折線、長條、散點、直方）</li>
+                                <li>客製化圖表外觀與樣式</li>
+                                <li>建立多子圖複雜佈局</li>
+                                <li>整合 Pandas 進行數據視覺化</li>
+                            </ul>
+                            <p style="margin-top: 16px;">
+                                Matplotlib 是 Python 視覺化的基石。下週我們將學習 Seaborn 和商業智慧工具，提供更美觀的預設樣式和專門的統計圖表。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="lesson-nav">
+                        <a href="week10.html" class="nav-button prev">← 上一週：數據合併</a>
+                        <a href="week12.html" class="nav-button next">下一週：Seaborn →</a>
+                    </div>
+                </div>
+
+                <aside class="sidebar">
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習目標</h4>
+                        <ul class="objective-list">
+                            <li>掌握 Matplotlib 架構</li>
+                            <li>繪製常用圖表類型</li>
+                            <li>客製化圖表樣式</li>
+                            <li>建立多子圖佈局</li>
+                        </ul>
+                    </div>
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">核心方法</h4>
+                        <ul class="objective-list">
+                            <li>plt.subplots</li>
+                            <li>ax.plot / bar / scatter</li>
+                            <li>GridSpec 佈局</li>
+                            <li>與 Pandas 整合</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

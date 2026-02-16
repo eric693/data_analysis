@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 01 - Excel 基礎回顧與數據清理 | 數據分析課程</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f4c75;
+            --highlight: #3282b8;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --border: #e1e8ed;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --code-bg: #f5f7fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--highlight);
+        }
+
+        .nav-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .week-nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .week-nav a {
+            padding: 8px 16px;
+            text-decoration: none;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .week-nav a:hover {
+            border-color: var(--highlight);
+            color: var(--highlight);
+        }
+
+        .week-nav a.disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 60px 0;
+        }
+
+        .week-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--highlight);
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 32px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .meta-value {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        main {
+            padding: 60px 0;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 48px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .sidebar-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .objective-list {
+            list-style: none;
+        }
+
+        .objective-list li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .objective-list li::before {
+            content: '—';
+            position: absolute;
+            left: 0;
+            color: var(--highlight);
+        }
+
+        .resource-list {
+            list-style: none;
+        }
+
+        .resource-list li {
+            margin-bottom: 12px;
+        }
+
+        .resource-list a {
+            display: block;
+            padding: 12px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .resource-list a:hover {
+            border-color: var(--highlight);
+            background: var(--bg-secondary);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            min-width: 0;
+        }
+
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-intro {
+            font-size: 17px;
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 32px;
+        }
+
+        /* Lesson Sections */
+        .lesson-block {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 32px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .lesson-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .lesson-number {
+            background: var(--highlight);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .lesson-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .lesson-content {
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        .lesson-content p {
+            margin-bottom: 16px;
+        }
+
+        .lesson-content h4 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 24px 0 12px 0;
+        }
+
+        .lesson-content ul, .lesson-content ol {
+            margin-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        .lesson-content li {
+            margin-bottom: 8px;
+            line-height: 1.7;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--highlight);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+
+        .code-block code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box-title {
+            font-weight: 600;
+            color: #f57c00;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .warning-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Practice Section */
+        .practice-box {
+            background: var(--bg-secondary);
+            border: 2px solid var(--highlight);
+            padding: 32px;
+            margin: 32px 0;
+            border-radius: 4px;
+        }
+
+        .practice-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .practice-steps {
+            counter-reset: step-counter;
+            list-style: none;
+        }
+
+        .practice-steps li {
+            counter-increment: step-counter;
+            padding-left: 40px;
+            position: relative;
+            margin-bottom: 16px;
+            line-height: 1.7;
+        }
+
+        .practice-steps li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: var(--highlight);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* Summary Box */
+        .summary-box {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--highlight) 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 4px;
+            margin: 40px 0;
+        }
+
+        .summary-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .summary-content {
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .summary-list {
+            list-style: none;
+            margin-top: 16px;
+        }
+
+        .summary-list li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .summary-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* Navigation Footer */
+        .lesson-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 32px;
+            border-top: 2px solid var(--border);
+        }
+
+        .nav-button {
+            padding: 16px 32px;
+            text-decoration: none;
+            border: 2px solid var(--highlight);
+            border-radius: 4px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .nav-button.prev {
+            color: var(--highlight);
+        }
+
+        .nav-button.next {
+            background: var(--highlight);
+            color: white;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(50, 130, 184, 0.3);
+        }
+
+        .nav-button.disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .lesson-nav {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="index.html" class="back-link">← 返回課程總覽</a>
+                <div class="nav-title">Week 01</div>
+            </div>
+            <div class="week-nav">
+                <a href="#" class="disabled">← 上一週</a>
+                <a href="week2.html">下一週 →</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="container">
+            <div class="week-label">WEEK 01 / 16</div>
+            <h1>Excel 基礎回顧與數據清理</h1>
+            <div class="hero-meta">
+                <div class="meta-item">
+                    <span class="meta-label">學習時數</span>
+                    <span class="meta-value">5 小時</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">難度</span>
+                    <span class="meta-value">入門</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">實作專案</span>
+                    <span class="meta-value">1 個</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div class="container">
+            <div class="content-grid">
+                <div class="main-content">
+                    <!-- Introduction -->
+                    <section class="section">
+                        <h2 class="section-title">本週學習目標</h2>
+                        <p class="section-intro">
+                            數據分析的第一步永遠是確保數據的品質。本週將帶你重新認識 Excel 的基礎功能，並深入學習數據清理的核心技巧。無論你處理的是銷售報表、客戶名單還是財務數據，掌握這些技能都能讓你事半功倍。
+                        </p>
+                    </section>
+
+                    <!-- Lesson 1 -->
+                    <section class="section">
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">1.1</div>
+                                <h3 class="lesson-title">數據導入與初步檢視</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>在開始任何分析之前，我們需要先將數據正確地導入 Excel，並了解數據的基本結構。</p>
+
+                                <h4>多種數據來源導入</h4>
+                                <p>Excel 支援多種格式的數據導入：</p>
+                                <ul>
+                                    <li><strong>CSV 檔案：</strong>最常見的數據交換格式，注意編碼問題（UTF-8 vs Big5）</li>
+                                    <li><strong>文字檔（TXT）：</strong>需要指定分隔符號（逗號、Tab、空格等）</li>
+                                    <li><strong>資料庫連接：</strong>透過「取得資料」功能連接 SQL Server、MySQL 等</li>
+                                    <li><strong>網頁數據：</strong>直接從網頁表格導入數據</li>
+                                </ul>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">實用技巧</div>
+                                    <p>導入 CSV 時，如果遇到中文亂碼，請使用「資料」→「從文字/CSV」→「檔案原始格式」選擇「65001: Unicode (UTF-8)」。</p>
+                                </div>
+
+                                <h4>初步數據檢視清單</h4>
+                                <p>導入數據後，應該立即進行以下檢查：</p>
+                                <ol>
+                                    <li>確認欄位數量與預期是否相符</li>
+                                    <li>檢查第一列是否為標題列</li>
+                                    <li>掃描數據型態（數字、文字、日期）</li>
+                                    <li>查看是否有明顯的空白或異常值</li>
+                                    <li>使用 Ctrl + End 確認實際數據範圍</li>
+                                </ol>
+
+                                <div class="code-block">
+                                    <code>
+快速鍵整理：
+Ctrl + Home → 跳至工作表開頭
+Ctrl + End → 跳至數據最後一格
+Ctrl + ↓/↑/←/→ → 快速移動到數據邊界
+Ctrl + Shift + L → 開啟/關閉篩選功能
+                                    </code>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">1.2</div>
+                                <h3 class="lesson-title">數據格式標準化</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>不一致的數據格式是數據分析的大敵。我們需要將所有數據統一為標準格式。</p>
+
+                                <h4>日期格式統一</h4>
+                                <p>常見的日期格式問題：</p>
+                                <ul>
+                                    <li>2024/1/5 與 2024-01-05 混用</li>
+                                    <li>文字格式的日期（如「2024年1月5日」）</li>
+                                    <li>美式（MM/DD/YYYY）vs 台式（YYYY/MM/DD）</li>
+                                </ul>
+
+                                <p><strong>解決方案：</strong></p>
+                                <div class="code-block">
+                                    <code>
+使用 TEXT 函數統一格式：
+=TEXT(A2,"YYYY-MM-DD")
+
+將文字轉為日期：
+=DATEVALUE(A2)
+
+拆解日期元素：
+年：=YEAR(A2)
+月：=MONTH(A2)
+日：=DAY(A2)
+                                    </code>
+                                </div>
+
+                                <h4>數字格式處理</h4>
+                                <p>處理以文字儲存的數字：</p>
+                                <ol>
+                                    <li>選取數據範圍</li>
+                                    <li>點選左上角出現的警告標誌</li>
+                                    <li>選擇「轉換為數字」</li>
+                                </ol>
+
+                                <p>或使用公式強制轉換：</p>
+                                <div class="code-block">
+                                    <code>
+=VALUE(A2)        → 轉換為數字
+=TEXT(A2,"0")     → 轉換為文字
+=--A2             → 快速轉換法（雙負號）
+                                    </code>
+                                </div>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">常見錯誤</div>
+                                    <p>千萬不要使用「複製 → 選擇性貼上 → 值」來轉換格式，這樣無法真正改變數據型態，只是改變顯示方式。</p>
+                                </div>
+
+                                <h4>文字格式清理</h4>
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>問題</th>
+                                            <th>函數</th>
+                                            <th>說明</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>前後空格</td>
+                                            <td>=TRIM(A2)</td>
+                                            <td>移除多餘空格</td>
+                                        </tr>
+                                        <tr>
+                                            <td>大小寫不一</td>
+                                            <td>=UPPER(A2) / =LOWER(A2)</td>
+                                            <td>統一大小寫</td>
+                                        </tr>
+                                        <tr>
+                                            <td>全形半形</td>
+                                            <td>=ASC(A2)</td>
+                                            <td>轉為半形</td>
+                                        </tr>
+                                        <tr>
+                                            <td>特殊字元</td>
+                                            <td>=SUBSTITUTE(A2,"$","")</td>
+                                            <td>取代特定字元</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">1.3</div>
+                                <h3 class="lesson-title">去除重複值與處理空白</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>識別重複數據</h4>
+                                <p>在處理客戶名單、交易記錄時，重複數據會嚴重影響分析結果。</p>
+
+                                <p><strong>方法一：使用內建功能</strong></p>
+                                <ol>
+                                    <li>選取數據範圍</li>
+                                    <li>「資料」→「移除重複」</li>
+                                    <li>選擇要比對的欄位</li>
+                                    <li>確認後 Excel 會告訴你刪除了多少筆重複數據</li>
+                                </ol>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">進階技巧</div>
+                                    <p>在刪除重複值之前，建議先使用「設定格式化的條件」→「醒目提示儲存格規則」→「重複的值」來預覽哪些數據會被刪除。</p>
+                                </div>
+
+                                <p><strong>方法二：使用 COUNTIF 函數檢查</strong></p>
+                                <div class="code-block">
+                                    <code>
+在輔助欄位中使用：
+=COUNTIF($A$2:$A$1000,A2)
+
+如果結果 > 1，代表該值重複出現
+可搭配篩選功能找出所有重複值
+                                    </code>
+                                </div>
+
+                                <h4>處理空白儲存格</h4>
+                                <p>空白儲存格的處理策略取決於業務邏輯：</p>
+
+                                <p><strong>策略一：填入預設值</strong></p>
+                                <ul>
+                                    <li>數值欄位：填入 0 或平均值</li>
+                                    <li>文字欄位：填入「未提供」或「N/A」</li>
+                                    <li>日期欄位：填入特定標記日期</li>
+                                </ul>
+
+                                <div class="code-block">
+                                    <code>
+使用 IF + ISBLANK 判斷：
+=IF(ISBLANK(A2),"未提供",A2)
+
+快速填入空白：
+選取範圍 → Ctrl + G → 特殊目標 → 空格 → 輸入值 → Ctrl + Enter
+                                    </code>
+                                </div>
+
+                                <p><strong>策略二：刪除含空白的列</strong></p>
+                                <ol>
+                                    <li>選取數據範圍</li>
+                                    <li>Ctrl + G → 特殊目標 → 空格</li>
+                                    <li>右鍵 → 刪除 → 整列</li>
+                                </ol>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">注意</div>
+                                    <p>刪除數據前務必備份！某些空白可能有業務意義（例如：客戶未提供電話 vs 系統錯誤導致空白）。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">1.4</div>
+                                <h3 class="lesson-title">尋找與取代進階技巧</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <p>尋找與取代（Ctrl + H）是 Excel 中最被低估的功能之一。掌握進階技巧能大幅提升效率。</p>
+
+                                <h4>通配符的使用</h4>
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>符號</th>
+                                            <th>意義</th>
+                                            <th>範例</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>*</td>
+                                            <td>任意字元（多個）</td>
+                                            <td>王* 可找到「王小明」「王大華」</td>
+                                        </tr>
+                                        <tr>
+                                            <td>?</td>
+                                            <td>任意字元（單個）</td>
+                                            <td>A?C 可找到「ABC」「A1C」</td>
+                                        </tr>
+                                        <tr>
+                                            <td>~</td>
+                                            <td>跳脫字元</td>
+                                            <td>~* 可找到實際的 * 號</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <h4>實用案例</h4>
+
+                                <p><strong>案例 1：移除多餘的符號</strong></p>
+                                <div class="code-block">
+                                    <code>
+尋找：  $
+取代為：（空白）
+選項：☑ 符合整個儲存格內容
+
+結果：$1,234 → 1,234
+                                    </code>
+                                </div>
+
+                                <p><strong>案例 2：統一電話格式</strong></p>
+                                <div class="code-block">
+                                    <code>
+原始數據：02-12345678、(02)12345678、02 12345678
+
+尋找：  (02)
+取代為：02-
+
+尋找：  02 
+取代為：02-
+
+結果：全部統一為 02-12345678
+                                    </code>
+                                </div>
+
+                                <p><strong>案例 3：批次修改文字</strong></p>
+                                <div class="code-block">
+                                    <code>
+將所有「台北市」改為「臺北市」：
+
+尋找：  台北市
+取代為：臺北市
+範圍：整個工作表
+                                    </code>
+                                </div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">專業提示</div>
+                                    <p>在大量取代前，建議先點「尋找全部」預覽會影響哪些儲存格，確認無誤後再執行「全部取代」。</p>
+                                </div>
+
+                                <h4>格式尋找與取代</h4>
+                                <p>除了內容，Excel 還能搜尋和取代「格式」：</p>
+                                <ol>
+                                    <li>Ctrl + H 開啟尋找與取代</li>
+                                    <li>點選「選項」展開進階設定</li>
+                                    <li>點「格式」按鈕設定搜尋條件</li>
+                                    <li>可搜尋特定顏色、字體、框線的儲存格</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Practice -->
+                    <section class="section">
+                        <h2 class="section-title">實作練習</h2>
+                        
+                        <div class="practice-box">
+                            <h3 class="practice-title">專案：清理混亂的銷售數據</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                你收到一份從舊系統匯出的銷售數據，需要清理後才能進行分析。請依照以下步驟完成清理工作。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>下載練習檔案「week1_messy_sales.xlsx」（包含 500 筆銷售記錄）</li>
+                                <li>檢視數據並記錄發現的問題（日期格式不一、重複訂單、空白客戶名稱等）</li>
+                                <li>將所有日期統一為「YYYY-MM-DD」格式</li>
+                                <li>將金額欄位中的文字格式數字轉換為數值</li>
+                                <li>移除「客戶名稱」欄位前後的空格</li>
+                                <li>找出並移除完全重複的訂單（以訂單編號判斷）</li>
+                                <li>將空白的「備註」欄位統一填入「無」</li>
+                                <li>使用尋找取代功能，將所有「台北」統一為「臺北」</li>
+                                <li>將清理後的數據另存為「week1_clean_sales.xlsx」</li>
+                            </ol>
+
+                            <div class="info-box" style="margin-top: 24px;">
+                                <div class="info-box-title">檢查標準</div>
+                                <p>完成後，你的數據應該：<br>
+                                ✓ 無重複訂單<br>
+                                ✓ 日期格式一致<br>
+                                ✓ 金額可直接進行計算<br>
+                                ✓ 無前後空格<br>
+                                ✓ 無空白備註欄位</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Summary -->
+                    <div class="summary-box">
+                        <h3 class="summary-title">本週學習總結</h3>
+                        <div class="summary-content">
+                            <p>恭喜完成第一週的學習！你現在已經掌握：</p>
+                            <ul class="summary-list">
+                                <li>多種格式數據的正確導入方法</li>
+                                <li>日期、數字、文字的格式標準化技巧</li>
+                                <li>識別與移除重複數據的方法</li>
+                                <li>空白儲存格的處理策略</li>
+                                <li>尋找與取代的進階應用（包含通配符）</li>
+                            </ul>
+                            <p style="margin-top: 16px;">
+                                這些看似簡單的技能，卻是所有數據分析工作的基礎。在實務中，數據清理往往佔據整個分析流程 60% 以上的時間。掌握這些技巧，將讓你的分析工作事半功倍。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="lesson-nav">
+                        <a href="#" class="nav-button prev disabled">← 上一週</a>
+                        <a href="week2.html" class="nav-button next">下一週：進階函數與公式 →</a>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習目標</h4>
+                        <ul class="objective-list">
+                            <li>熟練多種數據導入方式</li>
+                            <li>掌握格式標準化技巧</li>
+                            <li>學會處理重複與空白數據</li>
+                            <li>精通尋找與取代功能</li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習資源</h4>
+                        <ul class="resource-list">
+                            <li><a href="#">下載練習檔案</a></li>
+                            <li><a href="#">常用函數速查表</a></li>
+                            <li><a href="#">快速鍵完整列表</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">本週時程</h4>
+                        <ul class="objective-list">
+                            <li>理論學習：2 小時</li>
+                            <li>實作練習：2 小時</li>
+                            <li>專案作業：1 小時</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

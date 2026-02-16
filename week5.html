@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 05 - Python 基礎與環境設定 | 數據分析課程</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f4c75;
+            --highlight: #3282b8;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --border: #e1e8ed;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --code-bg: #f5f7fa;
+            --python-blue: #3776ab;
+            --python-yellow: #ffd343;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--highlight);
+        }
+
+        .nav-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .week-nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .week-nav a {
+            padding: 8px 16px;
+            text-decoration: none;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .week-nav a:hover {
+            border-color: var(--highlight);
+            color: var(--highlight);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--python-blue) 0%, #2c5f8d 100%);
+            color: white;
+            padding: 60px 0;
+        }
+
+        .week-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--python-yellow);
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 32px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .meta-value {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        main {
+            padding: 60px 0;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 48px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .sidebar-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .objective-list {
+            list-style: none;
+        }
+
+        .objective-list li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .objective-list li::before {
+            content: '—';
+            position: absolute;
+            left: 0;
+            color: var(--python-blue);
+        }
+
+        .resource-list {
+            list-style: none;
+        }
+
+        .resource-list li {
+            margin-bottom: 12px;
+        }
+
+        .resource-list a {
+            display: block;
+            padding: 12px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .resource-list a:hover {
+            border-color: var(--python-blue);
+            background: var(--bg-secondary);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            min-width: 0;
+        }
+
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-intro {
+            font-size: 17px;
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 32px;
+        }
+
+        /* Lesson Sections */
+        .lesson-block {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 32px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .lesson-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .lesson-number {
+            background: var(--python-blue);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .lesson-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .lesson-content {
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        .lesson-content p {
+            margin-bottom: 16px;
+        }
+
+        .lesson-content h4 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 24px 0 12px 0;
+        }
+
+        .lesson-content ul, .lesson-content ol {
+            margin-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        .lesson-content li {
+            margin-bottom: 8px;
+            line-height: 1.7;
+        }
+
+        /* Step List */
+        .step-list {
+            counter-reset: step;
+            list-style: none;
+            margin: 24px 0;
+        }
+
+        .step-list li {
+            counter-increment: step;
+            padding-left: 48px;
+            position: relative;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .step-list li:last-child {
+            border-bottom: none;
+        }
+
+        .step-list li::before {
+            content: "步驟 " counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-weight: 600;
+            color: var(--python-blue);
+            font-size: 14px;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            border: 1px solid #444;
+            border-left: 4px solid var(--python-blue);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .code-block .comment {
+            color: #75715e;
+        }
+
+        .code-block .keyword {
+            color: #66d9ef;
+        }
+
+        .code-block .string {
+            color: #e6db74;
+        }
+
+        .code-block .number {
+            color: #ae81ff;
+        }
+
+        .code-block .function {
+            color: #a6e22e;
+        }
+
+        .code-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: 1px solid #444;
+            border-left: 4px solid var(--success);
+            padding: 16px 20px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box-title {
+            font-weight: 600;
+            color: #f57c00;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .warning-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Success Box */
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .success-box-title {
+            font-weight: 600;
+            color: #2e7d32;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .success-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Tip Box */
+        .tip-box {
+            background: #f3e5f5;
+            border-left: 4px solid #9c27b0;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .tip-box-title {
+            font-weight: 600;
+            color: #7b1fa2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .tip-box p {
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Feature Grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+        }
+
+        .feature-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--python-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .feature-card h5 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: var(--text-light);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Practice Section */
+        .practice-box {
+            background: var(--bg-secondary);
+            border: 2px solid var(--python-blue);
+            padding: 32px;
+            margin: 32px 0;
+            border-radius: 4px;
+        }
+
+        .practice-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .practice-steps {
+            counter-reset: step-counter;
+            list-style: none;
+        }
+
+        .practice-steps li {
+            counter-increment: step-counter;
+            padding-left: 40px;
+            position: relative;
+            margin-bottom: 16px;
+            line-height: 1.7;
+        }
+
+        .practice-steps li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: var(--python-blue);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .data-table code {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        /* Summary Box */
+        .summary-box {
+            background: linear-gradient(135deg, var(--python-blue) 0%, #2c5f8d 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 4px;
+            margin: 40px 0;
+        }
+
+        .summary-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .summary-content {
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .summary-list {
+            list-style: none;
+            margin-top: 16px;
+        }
+
+        .summary-list li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .summary-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* Navigation Footer */
+        .lesson-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 32px;
+            border-top: 2px solid var(--border);
+        }
+
+        .nav-button {
+            padding: 16px 32px;
+            text-decoration: none;
+            border: 2px solid var(--python-blue);
+            border-radius: 4px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .nav-button.prev {
+            color: var(--python-blue);
+        }
+
+        .nav-button.next {
+            background: var(--python-blue);
+            color: white;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(55, 118, 171, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .lesson-nav {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="index.html" class="back-link">← 返回課程總覽</a>
+                <div class="nav-title">Week 05</div>
+            </div>
+            <div class="week-nav">
+                <a href="week4.html">← 上一週</a>
+                <a href="week6.html">下一週 →</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="container">
+            <div class="week-label">WEEK 05 / 16 — PYTHON PHASE</div>
+            <h1>Python 基礎與環境設定</h1>
+            <div class="hero-meta">
+                <div class="meta-item">
+                    <span class="meta-label">學習時數</span>
+                    <span class="meta-value">5 小時</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">難度</span>
+                    <span class="meta-value">入門</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">實作專案</span>
+                    <span class="meta-value">3 個</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div class="container">
+            <div class="content-grid">
+                <div class="main-content">
+                    <!-- Introduction -->
+                    <section class="section">
+                        <h2 class="section-title">本週學習目標</h2>
+                        <p class="section-intro">
+                            歡迎進入 Python 的世界！從本週開始，我們將學習這個在數據分析領域最受歡迎的程式語言。Python 以其簡潔易讀的語法和強大的數據處理能力聞名，許多知名企業如 Google、Netflix、Instagram 都在使用 Python。本週將帶你完成環境設定，並學習 Python 的基礎語法和資料型態，為接下來的數據分析之旅打下紮實的基礎。
+                        </p>
+                    </section>
+
+                    <!-- Lesson 1 -->
+                    <section class="section">
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">5.1</div>
+                                <h3 class="lesson-title">為什麼選擇 Python？</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>Python 在數據分析的優勢</h4>
+                                
+                                <div class="feature-grid">
+                                    <div class="feature-card">
+                                        <h5>簡潔易學</h5>
+                                        <p>語法接近自然語言，初學者友善。相比其他語言，Python 程式碼更容易閱讀和維護。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>豐富的生態系</h5>
+                                        <p>擁有強大的數據分析套件：NumPy、Pandas、Matplotlib、Scikit-learn 等。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>跨平台支援</h5>
+                                        <p>可在 Windows、Mac、Linux 上執行，且程式碼無需修改。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>社群活躍</h5>
+                                        <p>全球最大的程式語言社群之一，遇到問題很容易找到解答。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>職涯發展</h5>
+                                        <p>數據分析、機器學習、AI 領域的主流語言，就業市場需求大。</p>
+                                    </div>
+                                    <div class="feature-card">
+                                        <h5>整合能力強</h5>
+                                        <p>可輕鬆連接資料庫、API、Excel 等各種數據來源。</p>
+                                    </div>
+                                </div>
+
+                                <h4>Python vs Excel 的定位</h4>
+                                <p>Excel 和 Python 不是競爭關係，而是互補：</p>
+
+                                <ul>
+                                    <li><strong>Excel 適合：</strong>中小型數據（萬筆以內）、快速臨時分析、視覺化報表製作、與同事分享結果</li>
+                                    <li><strong>Python 適合：</strong>大型數據（百萬筆以上）、複雜的資料處理、自動化流程、機器學習建模、API 串接</li>
+                                </ul>
+
+                                <p>實務上，許多數據分析師會同時使用兩者：用 Python 處理和分析數據，再用 Excel 製作給主管看的報表。</p>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">學習心態</div>
+                                    <p>學習程式語言就像學外語，一開始可能會感到陌生，但只要持續練習，很快就能上手。Python 的設計哲學就是「簡單優於複雜」，相信你會愛上它的優雅。</p>
+                                </div>
+
+                                <h4>Python 的版本</h4>
+                                <p>目前 Python 有兩大版本分支：</p>
+                                <ul>
+                                    <li><strong>Python 2.x：</strong>已於 2020 年終止支援，不建議使用</li>
+                                    <li><strong>Python 3.x：</strong>目前主流版本（本課程使用 Python 3.8 以上）</li>
+                                </ul>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">版本選擇建議</div>
+                                    <p>安裝最新的穩定版本即可（目前是 Python 3.11 或 3.12）。除非特定套件有相容性問題，否則使用最新版本能獲得更好的效能和功能。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">5.2</div>
+                                <h3 class="lesson-title">Anaconda 安裝與設定</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>什麼是 Anaconda？</h4>
+                                <p>Anaconda 是 Python 的科學計算發行版，包含了：</p>
+                                <ul>
+                                    <li>Python 直譯器</li>
+                                    <li>Jupyter Notebook（互動式開發環境）</li>
+                                    <li>超過 250 個常用的數據科學套件（NumPy、Pandas、Matplotlib 等）</li>
+                                    <li>套件管理工具（conda）</li>
+                                </ul>
+
+                                <p>對於數據分析初學者，Anaconda 是最佳選擇，因為它幫你預先安裝好所有需要的工具。</p>
+
+                                <h4>安裝步驟</h4>
+
+                                <ol class="step-list">
+                                    <li>
+                                        <strong>下載 Anaconda</strong><br>
+                                        前往官方網站：https://www.anaconda.com/download<br>
+                                        選擇適合你作業系統的版本（Windows/Mac/Linux）<br>
+                                        <span style="font-size: 14px; color: var(--text-light);">檔案大小約 500MB，下載需要一些時間</span>
+                                    </li>
+                                    <li>
+                                        <strong>執行安裝檔</strong><br>
+                                        Windows：執行下載的 .exe 檔案<br>
+                                        Mac：執行 .pkg 檔案<br>
+                                        <strong>重要：</strong>安裝時勾選「Add Anaconda to my PATH environment variable」（雖然不建議，但對初學者較方便）
+                                    </li>
+                                    <li>
+                                        <strong>選擇安裝位置</strong><br>
+                                        建議使用預設路徑<br>
+                                        <span style="font-size: 14px; color: var(--text-light);">完整安裝需要約 3GB 空間</span>
+                                    </li>
+                                    <li>
+                                        <strong>等待安裝完成</strong><br>
+                                        安裝過程約需 10-15 分鐘
+                                    </li>
+                                    <li>
+                                        <strong>驗證安裝</strong><br>
+                                        開啟「Anaconda Prompt」（Windows）或「Terminal」（Mac）<br>
+                                        輸入：<code style="background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: monospace;">python --version</code><br>
+                                        應該會顯示 Python 版本號（如 Python 3.11.5）
+                                    </li>
+                                </ol>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">常見安裝問題</div>
+                                    <p>
+                                        <strong>Windows 防火牆警告：</strong>選擇「允許存取」<br>
+                                        <strong>路徑包含中文：</strong>可能導致問題，建議安裝在英文路徑<br>
+                                        <strong>權限不足：</strong>右鍵「以系統管理員身分執行」安裝檔
+                                    </p>
+                                </div>
+
+                                <h4>Anaconda Navigator 介紹</h4>
+                                <p>安裝完成後，可以啟動 Anaconda Navigator，這是一個圖形化介面，包含：</p>
+
+                                <ul>
+                                    <li><strong>Jupyter Notebook：</strong>本課程主要使用的工具</li>
+                                    <li><strong>JupyterLab：</strong>Jupyter Notebook 的進階版</li>
+                                    <li><strong>Spyder：</strong>類似 RStudio 的 IDE</li>
+                                    <li><strong>VS Code：</strong>專業的程式碼編輯器</li>
+                                </ul>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">建議配置</div>
+                                    <p>本課程主要使用 Jupyter Notebook，因為它非常適合數據分析的互動式探索。待你更熟悉 Python 後，可以嘗試 JupyterLab 或 VS Code。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">5.3</div>
+                                <h3 class="lesson-title">Jupyter Notebook 基本操作</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>啟動 Jupyter Notebook</h4>
+
+                                <p><strong>方法一：透過 Anaconda Navigator</strong></p>
+                                <ol class="step-list">
+                                    <li>開啟 Anaconda Navigator</li>
+                                    <li>找到 Jupyter Notebook，點選「Launch」</li>
+                                    <li>瀏覽器會自動開啟 Jupyter 介面</li>
+                                </ol>
+
+                                <p><strong>方法二：透過命令列（推薦）</strong></p>
+                                <ol class="step-list">
+                                    <li>開啟 Anaconda Prompt（Windows）或 Terminal（Mac）</li>
+                                    <li>切換到工作目錄：<code style="background: var(--code-bg); padding: 2px 6px; font-family: monospace;">cd 你的工作資料夾</code></li>
+                                    <li>輸入：<code style="background: var(--code-bg); padding: 2px 6px; font-family: monospace;">jupyter notebook</code></li>
+                                    <li>瀏覽器會自動開啟</li>
+                                </ol>
+
+                                <h4>Jupyter Notebook 介面</h4>
+                                <p>Jupyter 介面分為兩個主要部分：</p>
+
+                                <p><strong>1. 檔案瀏覽器（Dashboard）</strong></p>
+                                <ul>
+                                    <li>顯示當前目錄的所有檔案和資料夾</li>
+                                    <li>可以建立新的 Notebook、資料夾、文字檔</li>
+                                    <li>副檔名為 .ipynb 的檔案就是 Jupyter Notebook</li>
+                                </ul>
+
+                                <p><strong>2. Notebook 編輯器</strong></p>
+                                <ul>
+                                    <li>由一個個「儲存格（Cell）」組成</li>
+                                    <li>每個儲存格可以是程式碼或文字說明</li>
+                                    <li>執行結果會直接顯示在儲存格下方</li>
+                                </ul>
+
+                                <h4>建立第一個 Notebook</h4>
+
+                                <ol class="step-list">
+                                    <li>
+                                        在檔案瀏覽器中，點選右上角「New」→「Python 3」
+                                    </li>
+                                    <li>
+                                        新的 Notebook 會在新分頁開啟
+                                    </li>
+                                    <li>
+                                        點選頂部的「Untitled」，將檔案重新命名為「week5_practice」
+                                    </li>
+                                    <li>
+                                        儲存：File → Save and Checkpoint（或按 Ctrl+S）
+                                    </li>
+                                </ol>
+
+                                <h4>儲存格的類型與操作</h4>
+
+                                <p><strong>儲存格類型：</strong></p>
+                                <ul>
+                                    <li><strong>Code：</strong>用來寫 Python 程式碼（預設）</li>
+                                    <li><strong>Markdown：</strong>用來寫文字說明、標題、清單等</li>
+                                </ul>
+
+                                <p><strong>基本操作：</strong></p>
+                                <ul>
+                                    <li><strong>執行儲存格：</strong>Shift + Enter（執行並移到下一格）或 Ctrl + Enter（執行但停留在當前格）</li>
+                                    <li><strong>新增儲存格：</strong>按 B（在下方新增）或 A（在上方新增）</li>
+                                    <li><strong>刪除儲存格：</strong>按兩次 D</li>
+                                    <li><strong>切換類型：</strong>按 M（切換為 Markdown）或 Y（切換為 Code）</li>
+                                    <li><strong>進入編輯模式：</strong>按 Enter</li>
+                                    <li><strong>離開編輯模式：</strong>按 Esc</li>
+                                </ul>
+
+                                <h4>第一個 Python 程式</h4>
+                                <p>在第一個儲存格中輸入：</p>
+
+                                <div class="code-block">print(<span class="string">"Hello, Python!"</span>)</div>
+
+                                <p>按 Shift + Enter 執行，你會看到：</p>
+
+                                <div class="code-output">Hello, Python!</div>
+
+                                <p>恭喜！你已經成功執行第一個 Python 程式！</p>
+
+                                <div class="tip-box">
+                                    <div class="tip-box-title">Jupyter 使用技巧</div>
+                                    <p>
+                                        • 按 H 可以查看所有快速鍵<br>
+                                        • 按 Tab 可以自動補全程式碼<br>
+                                        • 按 Shift + Tab 可以查看函數說明<br>
+                                        • 在函數名稱後加 ? 再執行，可以看詳細文件（如 <code>print?</code>）
+                                    </p>
+                                </div>
+
+                                <h4>Notebook 的優勢</h4>
+                                <ul>
+                                    <li>可以分段執行程式碼，逐步檢視結果</li>
+                                    <li>結合程式碼、執行結果、圖表、文字說明於一體</li>
+                                    <li>非常適合數據探索和分析流程</li>
+                                    <li>可以輕鬆分享給他人（.ipynb 檔案）</li>
+                                    <li>支援豐富的視覺化呈現</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">5.4</div>
+                                <h3 class="lesson-title">Python 基本語法</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>變數與賦值</h4>
+                                <p>變數就像是一個容器，用來儲存資料。</p>
+
+                                <div class="code-block"><span class="comment"># 賦值給變數</span>
+name = <span class="string">"Alice"</span>
+age = <span class="number">25</span>
+height = <span class="number">165.5</span>
+
+<span class="comment"># 顯示變數內容</span>
+<span class="function">print</span>(name)
+<span class="function">print</span>(age)
+<span class="function">print</span>(height)</div>
+
+                                <div class="code-output">Alice
+25
+165.5</div>
+
+                                <p><strong>變數命名規則：</strong></p>
+                                <ul>
+                                    <li>只能包含字母、數字、底線</li>
+                                    <li>不能以數字開頭</li>
+                                    <li>區分大小寫（name 和 Name 是不同的變數）</li>
+                                    <li>不能使用 Python 保留字（如 if, for, class 等）</li>
+                                    <li>建議使用有意義的名稱（用 student_count 而非 sc）</li>
+                                </ul>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">命名慣例</div>
+                                    <p>Python 社群推薦使用「蛇形命名法」（snake_case）：全小寫，單字間用底線分隔。例如：student_name、total_sales、avg_score。</p>
+                                </div>
+
+                                <h4>註解</h4>
+                                <p>註解是給人看的說明，Python 執行時會忽略。</p>
+
+                                <div class="code-block"><span class="comment"># 這是單行註解</span>
+
+<span class="string">"""
+這是多行註解
+可以寫很多行
+通常用於函數或模組的說明
+"""</span>
+
+x = <span class="number">10</span>  <span class="comment"># 也可以寫在程式碼後面</span></div>
+
+                                <h4>基本運算</h4>
+
+                                <p><strong>算術運算：</strong></p>
+                                <div class="code-block"><span class="comment"># 加減乘除</span>
+<span class="function">print</span>(<span class="number">10</span> + <span class="number">3</span>)   <span class="comment"># 13</span>
+<span class="function">print</span>(<span class="number">10</span> - <span class="number">3</span>)   <span class="comment"># 7</span>
+<span class="function">print</span>(<span class="number">10</span> * <span class="number">3</span>)   <span class="comment"># 30</span>
+<span class="function">print</span>(<span class="number">10</span> / <span class="number">3</span>)   <span class="comment"># 3.333...</span>
+
+<span class="comment"># 整數除法（只保留整數部分）</span>
+<span class="function">print</span>(<span class="number">10</span> // <span class="number">3</span>)  <span class="comment"># 3</span>
+
+<span class="comment"># 餘數</span>
+<span class="function">print</span>(<span class="number">10</span> % <span class="number">3</span>)   <span class="comment"># 1</span>
+
+<span class="comment"># 次方</span>
+<span class="function">print</span>(<span class="number">2</span> ** <span class="number">3</span>)   <span class="comment"># 8 (2的3次方)</span></div>
+
+                                <p><strong>比較運算：</strong></p>
+                                <div class="code-block"><span class="function">print</span>(<span class="number">5</span> == <span class="number">5</span>)   <span class="comment"># True (等於)</span>
+<span class="function">print</span>(<span class="number">5</span> != <span class="number">3</span>)   <span class="comment"># True (不等於)</span>
+<span class="function">print</span>(<span class="number">5</span> > <span class="number">3</span>)    <span class="comment"># True (大於)</span>
+<span class="function">print</span>(<span class="number">5</span> < <span class="number">3</span>)    <span class="comment"># False (小於)</span>
+<span class="function">print</span>(<span class="number">5</span> >= <span class="number">5</span>)   <span class="comment"># True (大於等於)</span>
+<span class="function">print</span>(<span class="number">5</span> <= <span class="number">3</span>)   <span class="comment"># False (小於等於)</span></div>
+
+                                <p><strong>邏輯運算：</strong></p>
+                                <div class="code-block"><span class="function">print</span>(<span class="keyword">True</span> <span class="keyword">and</span> <span class="keyword">False</span>)  <span class="comment"># False (且)</span>
+<span class="function">print</span>(<span class="keyword">True</span> <span class="keyword">or</span> <span class="keyword">False</span>)   <span class="comment"># True (或)</span>
+<span class="function">print</span>(<span class="keyword">not</span> <span class="keyword">True</span>)        <span class="comment"># False (非)</span></div>
+
+                                <h4>字串操作</h4>
+
+                                <div class="code-block"><span class="comment"># 字串可以用單引號或雙引號</span>
+text1 = <span class="string">"Hello"</span>
+text2 = <span class="string">'World'</span>
+
+<span class="comment"># 字串串接</span>
+<span class="function">print</span>(text1 + <span class="string">" "</span> + text2)  <span class="comment"># Hello World</span>
+
+<span class="comment"># 字串重複</span>
+<span class="function">print</span>(<span class="string">"Ha"</span> * <span class="number">3</span>)  <span class="comment"># HaHaHa</span>
+
+<span class="comment"># 字串格式化（f-string，Python 3.6+）</span>
+name = <span class="string">"Alice"</span>
+age = <span class="number">25</span>
+<span class="function">print</span>(<span class="string">f"我是 {name}，今年 {age} 歲"</span>)
+
+<span class="comment"># 字串方法</span>
+text = <span class="string">"  Python Programming  "</span>
+<span class="function">print</span>(text.<span class="function">strip</span>())        <span class="comment"># 移除前後空白</span>
+<span class="function">print</span>(text.<span class="function">lower</span>())        <span class="comment"># 轉小寫</span>
+<span class="function">print</span>(text.<span class="function">upper</span>())        <span class="comment"># 轉大寫</span>
+<span class="function">print</span>(text.<span class="function">replace</span>(<span class="string">"Python"</span>, <span class="string">"Java"</span>))  <span class="comment"># 取代</span></div>
+
+                                <h4>輸入與輸出</h4>
+
+                                <div class="code-block"><span class="comment"># 輸出</span>
+<span class="function">print</span>(<span class="string">"Hello"</span>)
+<span class="function">print</span>(<span class="string">"你好"</span>, <span class="string">"世界"</span>)  <span class="comment"># 可以同時輸出多個值</span>
+
+<span class="comment"># 輸入（會等待使用者輸入）</span>
+name = <span class="function">input</span>(<span class="string">"請輸入你的名字："</span>)
+<span class="function">print</span>(<span class="string">f"你好，{name}！"</span>)
+
+<span class="comment"># input() 回傳的是字串，需要轉換型態</span>
+age = <span class="function">input</span>(<span class="string">"請輸入你的年齡："</span>)
+age = <span class="function">int</span>(age)  <span class="comment"># 轉換為整數</span>
+<span class="function">print</span>(<span class="string">f"10年後你將 {age + 10} 歲"</span>)</div>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">Jupyter Notebook 中的 input()</div>
+                                    <p>在 Jupyter Notebook 中使用 input() 時，會在儲存格下方出現輸入框。輸入完成後按 Enter 即可。</p>
+                                </div>
+
+                                <h4>縮排（Indentation）</h4>
+                                <p>Python 使用縮排來表示程式碼區塊，這是 Python 最重要的特色之一。</p>
+
+                                <div class="code-block"><span class="comment"># 正確的縮排</span>
+<span class="keyword">if</span> age >= <span class="number">18</span>:
+    <span class="function">print</span>(<span class="string">"成年人"</span>)  <span class="comment"># 這行需要縮排</span>
+    <span class="function">print</span>(<span class="string">"可以投票"</span>)  <span class="comment"># 這行也需要縮排</span>
+
+<span class="comment"># 錯誤的縮排會導致錯誤</span>
+<span class="keyword">if</span> age >= <span class="number">18</span>:
+<span class="function">print</span>(<span class="string">"成年人"</span>)  <span class="comment"># IndentationError!</span></div>
+
+                                <div class="info-box">
+                                    <div class="info-box-title">縮排建議</div>
+                                    <p>使用 4 個空格作為一個縮排層級（不要使用 Tab）。大部分編輯器（包括 Jupyter）會自動幫你處理。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-block">
+                            <div class="lesson-header">
+                                <div class="lesson-number">5.5</div>
+                                <h3 class="lesson-title">Python 基本資料型態</h3>
+                            </div>
+                            <div class="lesson-content">
+                                <h4>數值型態</h4>
+
+                                <p><strong>整數（int）</strong></p>
+                                <div class="code-block">x = <span class="number">10</span>
+y = <span class="number">-5</span>
+z = <span class="number">0</span>
+
+<span class="function">print</span>(<span class="function">type</span>(x))  <span class="comment"># &lt;class 'int'&gt;</span></div>
+
+                                <p><strong>浮點數（float）</strong></p>
+                                <div class="code-block">pi = <span class="number">3.14</span>
+height = <span class="number">165.5</span>
+temperature = <span class="number">-2.5</span>
+
+<span class="function">print</span>(<span class="function">type</span>(pi))  <span class="comment"># &lt;class 'float'&gt;</span></div>
+
+                                <p><strong>型態轉換</strong></p>
+                                <div class="code-block"><span class="comment"># 轉為整數</span>
+<span class="function">print</span>(<span class="function">int</span>(<span class="number">3.7</span>))      <span class="comment"># 3 (無條件捨去)</span>
+<span class="function">print</span>(<span class="function">int</span>(<span class="string">"100"</span>))    <span class="comment"># 100</span>
+
+<span class="comment"># 轉為浮點數</span>
+<span class="function">print</span>(<span class="function">float</span>(<span class="number">10</span>))     <span class="comment"># 10.0</span>
+<span class="function">print</span>(<span class="function">float</span>(<span class="string">"3.14"</span>)) <span class="comment"># 3.14</span>
+
+<span class="comment"># 轉為字串</span>
+<span class="function">print</span>(<span class="function">str</span>(<span class="number">100</span>))      <span class="comment"># "100"</span>
+<span class="function">print</span>(<span class="function">str</span>(<span class="number">3.14</span>))    <span class="comment"># "3.14"</span></div>
+
+                                <h4>布林值（bool）</h4>
+                                <p>只有兩個值：True 和 False（注意大小寫）</p>
+
+                                <div class="code-block">is_student = <span class="keyword">True</span>
+has_license = <span class="keyword">False</span>
+
+<span class="function">print</span>(<span class="function">type</span>(is_student))  <span class="comment"># &lt;class 'bool'&gt;</span>
+
+<span class="comment"># 布林值在條件判斷中很常用</span>
+<span class="keyword">if</span> is_student:
+    <span class="function">print</span>(<span class="string">"享有學生優惠"</span>)</div>
+
+                                <p><strong>真值判斷</strong></p>
+                                <div class="code-block"><span class="comment"># 以下值被視為 False：</span>
+<span class="function">print</span>(<span class="function">bool</span>(<span class="number">0</span>))        <span class="comment"># False</span>
+<span class="function">print</span>(<span class="function">bool</span>(<span class="string">""</span>))       <span class="comment"># False (空字串)</span>
+<span class="function">print</span>(<span class="function">bool</span>([]))       <span class="comment"># False (空串列)</span>
+<span class="function">print</span>(<span class="function">bool</span>(<span class="keyword">None</span>))     <span class="comment"># False</span>
+
+<span class="comment"># 其他值通常被視為 True：</span>
+<span class="function">print</span>(<span class="function">bool</span>(<span class="number">1</span>))        <span class="comment"># True</span>
+<span class="function">print</span>(<span class="function">bool</span>(<span class="string">"Hello"</span>))  <span class="comment"># True</span>
+<span class="function">print</span>(<span class="function">bool</span>([<span class="number">1</span>, <span class="number">2</span>]))   <span class="comment"># True</span></div>
+
+                                <h4>None 型態</h4>
+                                <p>表示「空值」或「無」，類似其他語言的 null。</p>
+
+                                <div class="code-block">result = <span class="keyword">None</span>
+<span class="function">print</span>(result)         <span class="comment"># None</span>
+<span class="function">print</span>(<span class="function">type</span>(result))   <span class="comment"># &lt;class 'NoneType'&gt;</span>
+
+<span class="comment"># 常用於初始化變數或表示函數沒有回傳值</span>
+<span class="keyword">if</span> result <span class="keyword">is</span> <span class="keyword">None</span>:
+    <span class="function">print</span>(<span class="string">"沒有結果"</span>)</div>
+
+                                <h4>查看資料型態</h4>
+                                <div class="code-block"><span class="comment"># 使用 type() 函數</span>
+x = <span class="number">100</span>
+y = <span class="number">3.14</span>
+z = <span class="string">"Hello"</span>
+w = <span class="keyword">True</span>
+
+<span class="function">print</span>(<span class="function">type</span>(x))  <span class="comment"># &lt;class 'int'&gt;</span>
+<span class="function">print</span>(<span class="function">type</span>(y))  <span class="comment"># &lt;class 'float'&gt;</span>
+<span class="function">print</span>(<span class="function">type</span>(z))  <span class="comment"># &lt;class 'str'&gt;</span>
+<span class="function">print</span>(<span class="function">type</span>(w))  <span class="comment"># &lt;class 'bool'&gt;</span>
+
+<span class="comment"># 使用 isinstance() 檢查型態</span>
+<span class="function">print</span>(<span class="function">isinstance</span>(x, <span class="function">int</span>))     <span class="comment"># True</span>
+<span class="function">print</span>(<span class="function">isinstance</span>(y, <span class="function">float</span>))   <span class="comment"># True</span>
+<span class="function">print</span>(<span class="function">isinstance</span>(z, <span class="function">str</span>))     <span class="comment"># True</span></div>
+
+                                <h4>數值運算注意事項</h4>
+
+                                <div class="code-block"><span class="comment"># 整數除法 vs 浮點數除法</span>
+<span class="function">print</span>(<span class="number">10</span> / <span class="number">3</span>)   <span class="comment"># 3.3333... (浮點數除法)</span>
+<span class="function">print</span>(<span class="number">10</span> // <span class="number">3</span>)  <span class="comment"># 3 (整數除法，無條件捨去)</span>
+
+<span class="comment"># 浮點數精度問題</span>
+<span class="function">print</span>(<span class="number">0.1</span> + <span class="number">0.2</span>)  <span class="comment"># 0.30000000000000004</span>
+<span class="comment"># 這是因為電腦用二進位儲存浮點數的限制</span>
+
+<span class="comment"># 四捨五入</span>
+<span class="function">print</span>(<span class="function">round</span>(<span class="number">3.7</span>))     <span class="comment"># 4</span>
+<span class="function">print</span>(<span class="function">round</span>(<span class="number">3.14159</span>, <span class="number">2</span>))  <span class="comment"># 3.14 (保留2位小數)</span></div>
+
+                                <div class="warning-box">
+                                    <div class="warning-box-title">型態錯誤</div>
+                                    <p>不同型態之間不能直接運算。例如：<code>"5" + 3</code> 會報錯。需要先轉換型態：<code>int("5") + 3</code> 或 <code>"5" + str(3)</code></p>
+                                </div>
+
+                                <div class="success-box">
+                                    <div class="success-box-title">練習建議</div>
+                                    <p>在 Jupyter Notebook 中嘗試各種運算和型態轉換，觀察結果。試試看故意製造錯誤，理解錯誤訊息的意義，這對學習很有幫助！</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Practice -->
+                    <section class="section">
+                        <h2 class="section-title">實作練習</h2>
+                        
+                        <div class="practice-box">
+                            <h3 class="practice-title">練習一：個人資料管理</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                使用變數和基本運算完成一個簡單的個人資料系統。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>建立變數儲存：姓名、年齡、身高（公分）、體重（公斤）</li>
+                                <li>計算並顯示 BMI（體重 / (身高/100)²）</li>
+                                <li>使用 f-string 格式化輸出個人資料</li>
+                                <li>根據 BMI 判斷體位狀態（<18.5 過輕、18.5-24 正常、>24 過重）</li>
+                                <li>計算 10 年後的年齡</li>
+                            </ol>
+                        </div>
+
+                        <div class="practice-box">
+                            <h3 class="practice-title">練習二：簡易計算機</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                使用 input() 和運算符號製作互動式計算機。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>使用 input() 讓使用者輸入兩個數字</li>
+                                <li>將輸入的字串轉換為數值型態</li>
+                                <li>計算並顯示：加、減、乘、除、次方的結果</li>
+                                <li>處理除以零的情況（提示：使用 if 判斷）</li>
+                                <li>格式化輸出，讓結果易讀</li>
+                            </ol>
+                        </div>
+
+                        <div class="practice-box">
+                            <h3 class="practice-title">練習三：溫度轉換器</h3>
+                            <p style="margin-bottom: 20px; color: var(--text-light);">
+                                建立攝氏與華氏溫度的轉換程式。
+                            </p>
+                            
+                            <ol class="practice-steps">
+                                <li>請使用者輸入攝氏溫度</li>
+                                <li>轉換為華氏溫度（公式：F = C × 9/5 + 32）</li>
+                                <li>輸出轉換結果，保留一位小數</li>
+                                <li>反向操作：輸入華氏，轉換為攝氏</li>
+                                <li>顯示水的冰點和沸點在兩種單位的對照</li>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <!-- Summary -->
+                    <div class="summary-box">
+                        <h3 class="summary-title">本週學習總結</h3>
+                        <div class="summary-content">
+                            <p>完成本週課程後，你已經具備 Python 的基礎能力：</p>
+                            <ul class="summary-list">
+                                <li>理解 Python 的優勢與應用領域</li>
+                                <li>成功安裝 Anaconda 開發環境</li>
+                                <li>熟悉 Jupyter Notebook 的操作</li>
+                                <li>掌握 Python 基本語法（變數、運算、註解、縮排）</li>
+                                <li>了解基本資料型態（int、float、str、bool、None）</li>
+                                <li>能夠進行型態轉換和基本運算</li>
+                            </ul>
+                            <p style="margin-top: 16px;">
+                                這些是 Python 程式設計的基石。下週我們將學習 NumPy，它是 Python 數據分析生態系中最基礎也最重要的套件，提供高效能的陣列運算能力。建議多加練習本週的基礎語法，為接下來的學習做好準備。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="lesson-nav">
+                        <a href="week4.html" class="nav-button prev">← 上一週：Power Query</a>
+                        <a href="week6.html" class="nav-button next">下一週：NumPy 陣列 →</a>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習目標</h4>
+                        <ul class="objective-list">
+                            <li>安裝 Anaconda 環境</li>
+                            <li>操作 Jupyter Notebook</li>
+                            <li>掌握 Python 基本語法</li>
+                            <li>理解資料型態與轉換</li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">學習資源</h4>
+                        <ul class="resource-list">
+                            <li><a href="#">Anaconda 安裝指南</a></li>
+                            <li><a href="#">Jupyter 快速鍵表</a></li>
+                            <li><a href="#">Python 語法速查</a></li>
+                            <li><a href="#">練習題解答</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h4 class="sidebar-title">核心概念</h4>
+                        <ul class="objective-list">
+                            <li>變數與賦值</li>
+                            <li>基本運算符號</li>
+                            <li>資料型態</li>
+                            <li>型態轉換</li>
+                            <li>輸入輸出</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
